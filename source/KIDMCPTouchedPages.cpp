@@ -15,6 +15,7 @@
 #include "VCPlugInHeaders.h"
 
 #include "KIDMCPTouchedPages.h"
+#include "KIDMCPSay.h"				// NotToACaller - the page line the objects' lines have said (2026-12-20)
 
 // Interface includes:
 #include "IActiveContext.h"			// GetContextDocument - the same door verify uses
@@ -253,6 +254,15 @@ std::string KIDMCPTouchedPages::LabelOfStory(IDataBase* db, UID story)
 {
 	const UID holder = HolderOfStory(db, story);
 	return (holder != kInvalidUID) ? LabelOf(db, holder) : std::string();
+}
+
+
+UID KIDMCPTouchedPages::HolderOf(IDataBase* db, UID story)
+{
+	if (db == nil || story == kInvalidUID || !db->IsValidUID(story))
+		return kInvalidUID;
+	InterfacePtr<ITextModel> model(db, story, UseDefaultIID());
+	return (model != nil) ? HolderOfStory(db, story) : kInvalidUID;
 }
 
 

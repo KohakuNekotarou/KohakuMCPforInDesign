@@ -55,8 +55,18 @@ namespace KIDMCPJobUndo
 		is read off the script's text when it is written there as text (app.kesTaskStart('Fix captions'), or
 		undoName='Fix captions'), and a name held in a variable names the calls after it only. Main thread.
 		AND THE CALL'S OWN NAME (2026-12-16): callName (run_python's undo_name), or else the first indesign.undo_step('...')
-		 the script writes as text, goes after it - "KMCP: <name>", or "KMCP: <the job's name> - <name>". */
-	std::string StepNameFor(const std::string& script, const std::string& callName = std::string());
+		 the script writes as text - or the undoName= of its app.doScript(function, ...) - goes after it: "KMCP: <name>", or
+		 "KMCP: <the job's name> - <name>". */
+	std::string StepNameFor(const std::string& script, const std::string& callName = std::string(), const std::string& requestName = std::string());
+
+	/** (2026-12-20) A step name StepNameFor gave - the request's name cut at 60 characters, the first change at 40 - as it read
+		before the cut; "" for a name it did not cut, or never gave. verify's undo and redo match expect against both. Main thread. */
+	std::string UncutStepName(const std::string& shown);
+
+	/** (2026-12-19, task starts stage 3 part 4) A new request whose starts are taken where it writes: the ledgers of the documents
+		whose starts it let go are let go with them - the job a later undo job=true takes back is this request's - and the job
+		line explains itself once more. requestName in StepNameFor: the job's name while no document has joined it yet. */
+	void RequestBegins(const std::vector<IDataBase*>& released);
 
 	/** The step name StepNameFor gave the running (or the last) call - what an undo of that step expects on top. */
 	std::string CallStepName();
@@ -145,7 +155,13 @@ namespace KIDMCPJobUndo
 		left as it stands. Refused while steps not the job's own are among them, unless includePerson (a person's press is).
 		@param out OUT the answer: each document as it is now, by task_diff's comparison; what was not taken back, and why.
 		@return true when every one it took back is as at its task start. Main thread. */
-	bool UndoAll(bool includePerson, std::string& out);
+	bool UndoAll(bool includePerson, std::string& out, IDocument* only = nil);
+
+	/** (2026-12-20) verify action=undo / redo job=true document=: ONE named document's part of the job. The undo takes it back
+		to its own task start in front or not - the one in front as Undo does, another as UndoAll takes each (only: that one,
+		the rest of the job left as it stands). The redo steps the document in front, and says so of another. */
+	bool UndoOf(IDocument* doc, bool includePerson, std::string& out);
+	bool RedoOf(IDocument* doc, std::string& out);
 
 	/** (2026-12-19, stage 2 Task 4) The job's steps above doc's task start - what KMCP > History: Go to Start Task names and asks
 		about. @param theirs OUT how many of them were not made through KIDMCP (the person's own). @param trimmed OUT the job's

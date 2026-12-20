@@ -281,13 +281,9 @@ bool KIDMCPTrial::StepOpen()
 	return gOpen;
 }
 
-bool KIDMCPTrial::RefusesSave(ICommand* cmd)
+/** A save refused by the open step: counted, and the error set that the script's call fails with. */
+static void RefuseTheSave()
 {
-	if (!gOpen || cmd == nil)
-		return false;
-	const ClassID c = ::GetClass(cmd);
-	if (c != kSaveDocCmdBoss && c != kSaveAsDocCmdBoss && c != kSaveACopyCmdBoss)
-		return false;
 	++gSavesRefused;
 	// kFailure, the code the other refusals of this plug-in's give: ExtendScript reads it as an Error with these words (kCancel,
 	//  2, read as a ReferenceError there - "a name was not recognised" - measured 2026-12-16).
@@ -296,6 +292,24 @@ bool KIDMCPTrial::RefusesSave(ICommand* cmd)
 						"the step is thrown away, and a file written in it would hold a state that never stood. Save outside it.");
 	words.SetTranslatable(kFalse);
 	ErrorUtils::PMSetGlobalErrorCode(kFailure, &words);
+}
+
+bool KIDMCPTrial::RefusesSave(ICommand* cmd)
+{
+	if (!gOpen || cmd == nil)
+		return false;
+	const ClassID c = ::GetClass(cmd);
+	if (c != kSaveDocCmdBoss && c != kSaveAsDocCmdBoss && c != kSaveACopyCmdBoss)
+		return false;
+	RefuseTheSave();
+	return true;
+}
+
+bool KIDMCPTrial::RefusesSaveCall()
+{
+	if (!gOpen)
+		return false;
+	RefuseTheSave();
 	return true;
 }
 
@@ -359,9 +373,16 @@ KIDMCPTrial::Step::~Step()
 	if (fSeq == nil)
 		return;
 	// Finish never took it - an exception passed. Closed the safe way, without a report nobody would receive.
+	(void)Discard();
+}
+
+bool KIDMCPTrial::Step::Discard()
+{
 	IAbortableCmdSeq* const seq = fSeq;
 	fSeq = nil;
 	gOpen = false;
+	if (seq == nil)
+		return false;
 	const bool aborting = gClosed.empty() && !AnyGone(nil);
 	if (aborting)
 		(void)Abort(seq);
@@ -380,6 +401,7 @@ KIDMCPTrial::Step::~Step()
 		fKept.clear();
 		KIDMCPTextEvents::TrialKept();
 	}
+	return aborting;
 }
 
 std::string KIDMCPTrial::Step::Finish(const Before& was, bool noCommandRan, bool* allBack, bool forScript)

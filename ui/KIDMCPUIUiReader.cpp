@@ -1434,6 +1434,7 @@ public:
 	virtual bool RepeatRecentAction(int32 number, std::string& why);
 	virtual bool WatchActions(bool on, std::string& why);
 	virtual void ShowImportProblems(const std::string& text);
+	virtual bool ActivateDocument(IDataBase* db, std::string& why);
 
 private:
 	/** PointOnLayout's reading; `covered` - a pretend pointer's - skips the question of whose window is in front. */
@@ -4759,6 +4760,48 @@ IPMUnknown* KIDMCPUIUiReader::QueryLayoutWindowInOrder(IDataBase* db, int32 n, i
 		++outCount;
 	}
 	return found;
+}
+
+/* ActivateDocument
+   See IKIDMCPUiReader::ActivateDocument. (2026-12-20) InDesign's front held no document while a layout window stood on screen
+   - after presses in the Notes panel's floating window: app.activeDocument failed (90884), app.select too (90886), and a script
+   that set app.activeDocument did not bring the document back. A story editor's presentation is passed over, as in
+   QueryLayoutWindowInOrder. */
+bool KIDMCPUIUiReader::ActivateDocument(IDataBase* db, std::string& why)
+{
+	why.clear();
+	if (db == nil)
+	{
+		why = "no such document";
+		return false;
+	}
+	InterfacePtr<IPresentationList> presentations(db, db->GetRootUID(), UseDefaultIID());
+	if (presentations != nil)
+		for (int32 i = 0; i < presentations->Length(); ++i)
+		{
+			IDocumentPresentation* const presentation = presentations->At(i);
+			InterfacePtr<IPanelControlData> window(presentation, UseDefaultIID());
+			if (presentation == nil || window == nil || window->FindWidget(kLayoutWidgetID) == nil)
+				continue;
+			presentation->MakeActive();
+			// AND THE SESSION'S CONTEXT HANDED TO IT when MakeActive left the front without it (2026-12-20, measured with
+			//  a probe): after presses in the Notes panel the session's context fell back to its own no-document mapping
+			//  (no document, no view, no key focus) while the presentation answered IsActive() false - MakeActive and a key focus
+			//  given to the layout view changed nothing, and delegating to the presentation's context (IActiveContext.h:
+			//  SetContextDelegate) brought the document back, InDesign running its own kSetFrontDocCmdBoss.
+			ISession* const session = GetExecutionContextSession();
+			IActiveContext* const context = (session != nil) ? session->GetActiveContext() : nil;
+			IDocument* const front = (context != nil) ? context->GetContextDocument() : nil;
+			if (context != nil && (front == nil || ::GetDataBase(front) != db))
+			{
+				InterfacePtr<IActiveContext> its(presentation, UseDefaultIID());
+				if (its != nil)
+					context->SetContextDelegate(its);
+			}
+			return true;
+		}
+	why = "it has no layout window (opened without one, or shown in a story editor only)";
+	return false;
 }
 
 // The front selection's path selection suite (the Direct Selection tool's points), or nil with why.

@@ -72,6 +72,27 @@
 
 namespace
 {
+	/** The lines of ExtendScript a language's own module runs through app.doScript (KIDMCPDomRequest::OwnExtendScript): what
+		ExtendScript has and InDesign's DOM has not - alert, confirm, prompt, the file choosers, $.locale. Each takes what it is
+		asked with as its arguments. Kept here word for word, because none of them writes to a document: a doScript of one takes
+		no task start (StartsTaken), where any other doScript may reach every open document and takes the start of each. */
+	const std::map<std::string, std::string>& OwnExtendScripts()
+	{
+		static std::map<std::string, std::string> scripts;
+		if (scripts.empty())
+		{
+			scripts["open"] = "var p = arguments[0] === \"\" ? undefined : arguments[0], t = arguments[1] === \"\" ? undefined : arguments[1], m = arguments[2] === \"1\"; var f = arguments[3] === \"\" ? File.openDialog(p, t, m) : Folder(arguments[3]).openDlg(p, t, m); var out = []; if (f) { if (f instanceof Array) { for (var i = 0; i < f.length; i++) { out.push(f[i].fsName); } } else { out.push(f.fsName); } } out;";
+			scripts["save"] = "var f = File.saveDialog(arguments[0] === \"\" ? undefined : arguments[0], arguments[1] === \"\" ? undefined : arguments[1]); var out = []; if (f) { if (f instanceof Array) { for (var i = 0; i < f.length; i++) { out.push(f[i].fsName); } } else { out.push(f.fsName); } } out;";
+			scripts["save_at"] = "var d = arguments[2] === \"\" ? Folder.myDocuments : Folder(arguments[2]); var f = File(d.fsName + \"/\" + (arguments[3] === \"\" ? \"Untitled\" : arguments[3])).saveDlg(arguments[0] === \"\" ? undefined : arguments[0], arguments[1] === \"\" ? undefined : arguments[1]); var out = []; if (f) { if (f instanceof Array) { for (var i = 0; i < f.length; i++) { out.push(f[i].fsName); } } else { out.push(f.fsName); } } out;";
+			scripts["folder"] = "var p = arguments[0] === \"\" ? undefined : arguments[0]; var f = arguments[1] === \"\" ? Folder.selectDialog(p) : Folder(arguments[1]).selectDlg(p); var out = []; if (f) { if (f instanceof Array) { for (var i = 0; i < f.length; i++) { out.push(f[i].fsName); } } else { out.push(f.fsName); } } out;";
+			scripts["alert"] = "alert(arguments[0], arguments[1] === \"\" ? undefined : arguments[1], arguments[2] === \"1\");";
+			scripts["confirm"] = "confirm(arguments[0], arguments[1] === \"1\", arguments[2] === \"\" ? undefined : arguments[2]);";
+			scripts["prompt"] = "prompt(arguments[0], arguments[1], arguments[2] === \"\" ? undefined : arguments[2]);";
+			scripts["locale"] = "$.locale";
+		}
+		return scripts;
+	}
+
 	/** What a script asks of the DOM at this moment, for the crash record (KIDMCPDomRequest::AskedNow, 2026-12-17: a crash test
 		set every property of eight classes to extreme values, InDesign ended inside its own provider, and the record could not
 		say which property or which value). A fixed buffer, as KIDMCPAllValues' reading: the crash handler reads it while the
@@ -676,6 +697,7 @@ namespace
 			const NoteAsking asking(op + " " + kind + "." + a[2].text
 									+ ((op == "set" && a.size() == 4) ? " = " + WireHead(a[3]) : std::string())
 									+ " of " + a[1].text.substr(0, 96));
+
 
 			if (op == "get" && a.size() == 3 && member.what == Member::kProperty)
 			{
@@ -1496,6 +1518,7 @@ namespace
 			return true;
 		}
 
+
 		// The one object a reference stands for now.
 		bool Resolve(const Wire& wire, InterfacePtr<IScript>& out, std::string& why)
 		{
@@ -2237,6 +2260,7 @@ namespace
 				targets.push_back(target);
 			}
 
+
 			InterfacePtr<IScriptRequestData> data(fEngine->CreateScriptRequestData());
 			if (data == nil)
 				return Refuse(answer, "no request could be made");
@@ -2484,6 +2508,13 @@ bool KIDMCPDomRequest::Data(IScriptEngine* engine, const KIDMCPWire& value, Scri
 	}
 	Request request(engine);
 	return request.Open(why) && request.Data(value, out, why, dropUnknownNames);
+}
+
+std::string KIDMCPDomRequest::OwnExtendScript(const std::string& name)
+{
+	const std::map<std::string, std::string>& scripts = OwnExtendScripts();
+	const std::map<std::string, std::string>::const_iterator found = scripts.find(name);
+	return (found != scripts.end()) ? found->second : std::string();
 }
 
 void KIDMCPDomRequest::Forget()

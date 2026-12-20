@@ -13,7 +13,7 @@ that two plug-ins do not take the same: this is the list of Kohaku MCP for Adobe
 
 ## ScriptIDs
 
-470 codes in version 0.3.12: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 41 not
+474 codes in version 0.3.14: 419 registered; 3 registered under an earlier name, to be applied for again with the new one; 45 not
 registered yet, to be applied for; 7 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
 
@@ -75,6 +75,8 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `eKFz` | Method | kes inflate | Application | Registered (2026-12-11) |  |
 | `eKIA` | Event | kes after command | Document, Application | Registered (2026-12-11) |  |
 | `eKIC` | Method | kes task changes | Application | Registered (2026-12-11) |  |
+| `eKIF` | Method | kes glyphs of | Font | Not registered yet |  |
+| `eKIG` | Method | kes glyph access | Font | Not registered yet |  |
 | `eKIH` | Method | kes hyphenate | Language, VendorLanguage | Registered (2026-12-11) |  |
 | `eKIP` | Method | kes export web p | Spread, MasterSpread, Page, PageItem | Registered (2026-12-11) |  |
 | `eKIS` | Method | kes outline stroke | PageItem | Registered (2026-12-11) |  |
@@ -354,6 +356,8 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `pKIA` | Property | kes actual font | Character | Registered (2026-12-11) |  |
 | `pKIB` | Property | kes line boxes | Text | Registered (2026-12-11) |  |
 | `pKIC` | Parameter | kmcp color | kmcp mark, kmcp print mark | Registered (2026-12-11) |  |
+| `pKID` | Property | kes glyphs | Text, Story | Not registered yet |  |
+| `pKIE` | Property | kes glyph substitutions | Text, Story | Not registered yet |  |
 | `pKIF` | Parameter | kes to | kes inflate, kes export s v g, kes export web p, kes record web p, kes export t i f f | Registered (2026-12-11) |  |
 | `pKIG` | Property | kes glyph ID | Character | Registered (2026-12-11) |  |
 | `pKIH` | Parameter | kmcp prints | kmcp mark | Registered (2026-12-11) |  |

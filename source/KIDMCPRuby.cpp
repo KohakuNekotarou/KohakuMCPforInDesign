@@ -1746,7 +1746,13 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 		std::vector<ParaPlace> after;
 		ReadParas(model, thread, after);
 
-		s << "\n---- what the document says now ----\n";
+		// ONLY WHAT DIFFERS FROM WHAT WAS SENT IS WRITTEN OUT (2026-12-20, a tryout: sixteen paragraphs applied, and the answer
+		//  carried the whole document's markup back - every line of it the line just sent). The re-reading is done for every
+		//  paragraph all the same; one that reads back character for character as sent, with no note of its own, is counted.
+		//  A paragraph sent in another spelling of the same ruby (group for mono) does not compare equal and is written out,
+		//  as before: the safe side.
+		std::ostringstream differing;
+		int same = 0, read = 0;
 		for (size_t w = 0; w < wanted.size(); ++w)
 		{
 			const int index = wanted[w].fIndex;
@@ -1755,13 +1761,28 @@ bool Apply(const std::string& id, const std::string& payload, const std::string&
 
 			std::vector<Run> runs;
 			ScanRubyInto(model, after[index], runs);
-			s << "[" << index << "] "
-			  << KIDMCPRubyMarkup::Build(after[index].fText, runs) << "\n";
+			const std::string now = KIDMCPRubyMarkup::Build(after[index].fText, runs);
 			// THE SAME NOTE HERE, and it earns its place: this block exists to show what the
 			//   document says NOW, and a wide mono run is precisely the case where that differs
 			//   from what the line above can express.
-			AppendTypeWarnings(index, runs, s);
+			std::ostringstream notes;
+			AppendTypeWarnings(index, runs, notes);
+			++read;
+			std::string sent = wanted[w].fMarkup;
+			while (!sent.empty() && (sent[sent.size() - 1] == '\r' || sent[sent.size() - 1] == '\n' || sent[sent.size() - 1] == ' '))
+				sent.erase(sent.size() - 1);
+			if (now == sent && notes.str().empty())
+			{
+				++same;
+				continue;
+			}
+			differing << "[" << index << "] " << now << "\n" << notes.str();
 		}
+		s << "\n---- what the document says now ----\n";
+		if (same > 0)
+			s << same << " of " << read << " paragraph(s) read back from the document exactly as sent - not repeated here"
+			  << (same == read ? "." : "; the other(s):") << "\n";
+		s << differing.str();
 	}
 
 	out = s.str();

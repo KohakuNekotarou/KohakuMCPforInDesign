@@ -56,6 +56,7 @@
 #include "KIDMCPPythonModule.h"		// the module "indesign", as text
 #include "KIDMCPScriptingDefs.h"
 #include "MeasurementSystemID.h"	// kPointsBoss ... - UnitNamed
+#include "KIDMCPSay.h"				// Scope - no mark in what a script is handed (2026-12-20; both editions, as CmdWatch and DocWatch)
 
 #include <windows.h>
 
@@ -430,6 +431,21 @@ namespace
 		return true;
 	}
 
+	// _kidmcp_host._own_script(name): one of the lines of ExtendScript the module runs through app.doScript (alert, the
+	// choosers, $.locale - KIDMCPDomRequest::OwnExtendScript), or nothing for a name there is none of.
+	bool OwnScript(const std::vector<KIDMCPWire>& arguments, KIDMCPWire& answer)
+	{
+		answer = KIDMCPWire();
+		const std::string text = (!arguments.empty() && arguments[0].kind == KIDMCPWire::kText)
+									 ? KIDMCPDomRequest::OwnExtendScript(arguments[0].text) : std::string();
+		if (!text.empty())
+		{
+			answer.kind = KIDMCPWire::kText;
+			answer.text = text;
+		}
+		return true;
+	}
+
 	// ---- the value of a run's last expression, handed over as it crosses (a run app.kesDoPython made) -----------------
 	// The run's _begin is handed this name among what it is given, and sets the bootstrap's _gave for the run (kNamesModule):
 	// the value then comes here as the request "result" - no request of the DOM's - and is kept for the run's answer.
@@ -675,6 +691,7 @@ namespace
 			std::string detail;
 			gDoorOpen = KIDMCPPython::Provide("_dom", AskDom, detail)
 					 && KIDMCPPython::Provide("_asking", Asking, detail)
+					 && KIDMCPPython::Provide("_own_script", OwnScript, detail)
 					 && KIDMCPPython::InstallModule("indesign", KIDMCPPython::IndesignModule(), detail)
 					 && KIDMCPPython::InstallModule("_kidmcp_names", kNamesModule, detail);
 			if (!gDoorOpen)
@@ -816,6 +833,7 @@ public:
 			listener = HandedEvent(given);
 			// (A run app.kesDoPython made is, as a listener's, in the middle of what InDesign is doing - the caller's request.)
 			const Calling calling(listener || OwnCall());
+			const KIDMCPSay::Scope outside(KIDMCPSay::kOutside, 0);		// what the script is handed carries no mark (as RunOnce)
 			WantValue(given, AskedByScript(params, listener));
 			// (Python runs one script at a time: a .py listener whose event happens inside a Python script's run is not
 			//  run - a function is called there, KIDMCPPython::Call - and that is said.)
@@ -844,6 +862,7 @@ public:
 			listener = HandedEvent(given);
 			// (A run app.kesDoPython made is, as a listener's, in the middle of what InDesign is doing - the caller's request.)
 			const Calling calling(listener || OwnCall());
+			const KIDMCPSay::Scope outside(KIDMCPSay::kOutside, 0);		// what the script is handed carries no mark (as RunOnce)
 			WantValue(given, AskedByScript(params, listener));
 			if (gTool != nullptr && gTool->text != nullptr)
 				ran.ran = KIDMCPPython::RunText(*gTool->text, gTool->label, gTool->fresh, ran.out, ran.why, &given, gTool->asText);
@@ -1522,6 +1541,58 @@ KIDMCPPythonLang::ScriptUnits::~ScriptUnits()
 	InterfacePtr<IScriptPreferences> preferences(engine, UseDefaultIID());
 	if (preferences != nil)
 		preferences->SetUnitOfMeasure(fBefore);
+}
+
+namespace
+{
+	/** A script unit as a person names it. */
+	std::string UnitText(const ClassID& unit)
+	{
+		if (unit == kInvalidClass)
+			return "none set (each document's own ruler units)";
+		static const struct { const char* fName; ClassID fUnit; } kNames[] = {
+			{ "points", kPointsBoss }, { "millimeters", kMillimetersBoss }, { "centimeters", kCentimetersBoss }, { "inches", kInchesBoss },
+			{ "picas", kPicasBoss }, { "Q", kQBoss }, { "H", kHaBoss }, { "pixels", kPixelsBoss } };
+		for (size_t i = 0; i < sizeof(kNames) / sizeof(kNames[0]); ++i)
+			if (unit == kNames[i].fUnit)
+				return kNames[i].fName;
+		return "another unit (ciceros, agates, inches decimal ...)";
+	}
+}
+
+KIDMCPPythonLang::ScriptUnitsWatch::ScriptUnitsWatch() : fBefore(kInvalidClass), fRead(false)
+{
+	InterfacePtr<IScriptEngine> engine(QueryDomEngine());
+	InterfacePtr<IScriptPreferences> preferences(engine, UseDefaultIID());
+	if (preferences == nil)
+		return;
+	fBefore = preferences->GetUnitOfMeasure();
+	fRead = true;
+}
+
+std::string KIDMCPPythonLang::ScriptUnitsWatch::Note(bool kept)
+{
+	if (!fRead)
+		return std::string();
+	InterfacePtr<IScriptEngine> engine(QueryDomEngine());
+	InterfacePtr<IScriptPreferences> preferences(engine, UseDefaultIID());
+	if (preferences == nil)
+		return std::string();
+	const ClassID now = preferences->GetUnitOfMeasure();
+	if (now == fBefore)
+		return std::string();
+	if (!kept)
+	{
+		preferences->SetUnitOfMeasure(fBefore);
+		return "\n\n[i] app.scriptPreferences.measurementUnit PUT BACK: the script set it to " + UnitText(now) + " and did not stay - it is "
+			   + UnitText(fBefore) + " again, as before this call.";
+	}
+	// (set back to none: said, as the change it is for whoever set the unit before - but no warning)
+	if (now == kInvalidClass)
+		return "\n\n[i] app.scriptPreferences.measurementUnit is none set again - each document's own ruler units (it was " + UnitText(fBefore) + ").";
+	return "\n\n[!] THE SCRIPT LEFT app.scriptPreferences.measurementUnit AT " + UnitText(now) + " (it was " + UnitText(fBefore)
+		   + "): every number of the next scripts - yours and the person's own in this engine - is read in it until a script "
+			 "sets it back. For one call only, units= does it and puts it back.";
 }
 
 void KIDMCPPythonLang::RequestStop()

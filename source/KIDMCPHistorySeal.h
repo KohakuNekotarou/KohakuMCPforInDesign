@@ -132,8 +132,16 @@ namespace KIDMCPHistorySeal
 		@param purgedBetween IN whether InDesign purged memory at a low-memory level between kept and now (KIDMCPPurgeWatch). */
 	inline bool NewAction(const Seal& kept, const Seal& now, bool commandsNamedIt = false, bool purgedBetween = false)
 	{
-		if (!kept.fRead || !now.fRead || now.fRedo != 0 || now.fUndo == 0)
+		if (!kept.fRead || !now.fRead || now.fUndo == 0)
 			return false;
+		// A STEP STILL OPEN KEEPS THE REDO SIDE FOR A MOMENT (2026-12-20, suite appdefaults live): inside a job's step the new
+		//  step was on top while the redo side of before still stood - 0/1 -> 1/1, the redo side gone when the step closed -
+		//  and "the redo side is empty now" called it no new action: a text default set after app.undo(), a document in
+		//  front, went unsaid. One more undo step of another name, the redo side as it was, and a command on the history's
+		//  database: a new action all the same.
+		if (now.fRedo != 0)
+			return commandsNamedIt && now.fUndo > kept.fUndo && now.fTopUndo != kept.fTopUndo
+				   && now.fRedo == kept.fRedo && now.fTopRedo == kept.fTopRedo;
 		if (Same(kept, now))
 			return commandsNamedIt && purgedBetween && now.fUndo == kept.fUndo;
 		if (commandsNamedIt)

@@ -37,6 +37,8 @@
 #include <cstdint>
 #include <cstdio>		// snprintf - the address a refusal names
 #include <cstring>
+#include <cwctype>		// towlower - a startup folder's name
+#include <fcntl.h>		// _O_WRONLY ... - os.open's flags
 #include <exception>
 #include <fstream>
 #include <initializer_list>

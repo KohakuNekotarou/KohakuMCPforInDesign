@@ -45,23 +45,27 @@
 #include "IFontMgr.h"
 #include "IPMFont.h"
 #include "IScript.h"
+#include "IScriptErrorUtils.h"
 #include "IScriptRequestData.h"
 #include "ISession.h"
 #include "IStringData.h"
 
 // General includes:
 #include "CScriptProvider.h"
+#include "ErrorUtils.h"
 #include "FontMgrID.h"
 #include "PMRect.h"
 #include "ScriptData.h"
 #include "ScriptingDefs.h"			// en_Nothing - what a font not on this machine answers
 #include "Utils.h"
+#include "WideString.h"
 
 #include <cmath>
 #include <ctime>
 #include <string>
 
 // Project includes:
+#include "KIDMCPGlyphRuns.h"
 #include "KIDMCPID.h"
 #include "KIDMCPScriptingDefs.h"
 
@@ -102,6 +106,47 @@ class KIDMCPFontMetricsProvider : public CScriptProvider
 public:
 	KIDMCPFontMetricsProvider(IPMUnknown* boss) : CScriptProvider(boss) {}
 
+	/** font.kesGlyphAccess(glyph) / font.kesGlyphsOf(characters) (2026-12-19 - KIDMCPGlyphRuns). A font not on this computer
+		answers nothing, as its measures do. */
+	virtual ErrorCode HandleMethod(ScriptID method, IScriptRequestData* data, IScript* script)
+	{
+		if (method.Get() != e_KIDMCPGlyphAccess && method.Get() != e_KIDMCPGlyphsOf)
+			return CScriptProvider::HandleMethod(method, data, script);
+		bool known = false;
+		InterfacePtr<IPMFont> font(QueryFont(script, known));
+		if (!known)
+			return kFontFamilyNotAvailableError;
+		const ScriptID argumentID((method.Get() == e_KIDMCPGlyphAccess) ? p_KIDMCPGlyphID : p_KIDMCPTypeCharacters);
+		ScriptData argument, value;
+		int32 glyph = -1;
+		WideString characters;
+		if (data->ExtractRequestData(argumentID, argument) != kSuccess
+			|| ((method.Get() == e_KIDMCPGlyphAccess) ? argument.GetInt32(&glyph) : argument.GetWideString(characters)) != kSuccess)
+		{
+			Utils<IScriptErrorUtils> scriptErrorUtils;
+			return scriptErrorUtils.Exists() ? scriptErrorUtils->SetMissingRequiredParameterErrorData(data, argumentID) : kInvalidParameterError;
+		}
+		if (font == nil || font->GetFontStatus() != IPMFont::kFontInstalled)
+			value.SetEnumeration(ScriptID(en_Nothing));
+		else if (method.Get() == e_KIDMCPGlyphsOf)
+			KIDMCPGlyphRuns::GlyphsOf(font, characters, value);
+		else
+		{
+			std::string why;
+			if (!KIDMCPGlyphRuns::GlyphAccess(font, glyph, value, why))
+			{
+				// In words, as the scripting provider refuses (built with SetUTF8String: a literal would be taken for a string key).
+				PMString text;
+				text.SetUTF8String(std::string("kes: ") + why);
+				text.SetTranslatable(kFalse);
+				ErrorUtils::PMSetGlobalErrorCode(kInvalidParameterError, &text);
+				return kInvalidParameterError;
+			}
+		}
+		data->AppendReturnData(script, method, value);
+		return kSuccess;
+	}
+
 	virtual ErrorCode AccessProperty(ScriptID property, IScriptRequestData* data, IScript* script)
 	{
 		switch (property.Get())
@@ -127,13 +172,10 @@ public:
 				return CScriptProvider::AccessProperty(property, data, script);
 		}
 
-		InterfacePtr<IStringData> family(script, IID_ISTRINGDATA);
-		InterfacePtr<IStringData> face(script, IID_ISCRIPTFACENAME);
-		InterfacePtr<IFontMgr> fonts(GetExecutionContextSession(), UseDefaultIID());
-		if (family == nil || face == nil || fonts == nil)
+		bool known = false;
+		InterfacePtr<IPMFont> font(QueryFont(script, known));
+		if (!known)
 			return kFontFamilyNotAvailableError;
-		PMString style(face->GetString());
-		InterfacePtr<IPMFont> font(fonts->QueryFontFromDisplayName(family->GetString(), style));
 		if (font == nil || font->GetFontStatus() != IPMFont::kFontInstalled)
 		{
 			// A FONT NOT ON THIS MACHINE ANSWERS NOTHING, every one of these (2026-12-11): its measures would be another font's (what
@@ -205,6 +247,21 @@ public:
 		}
 		data->AppendReturnData(script, property, value);
 		return kSuccess;
+	}
+
+private:
+	/** The font a Font script object stands for. known: whether the object could be read as a font at all; nil with known
+		where the font manager has no such font. AddRef'd. */
+	static IPMFont* QueryFont(IScript* script, bool& known)
+	{
+		InterfacePtr<IStringData> family(script, IID_ISTRINGDATA);
+		InterfacePtr<IStringData> face(script, IID_ISCRIPTFACENAME);
+		InterfacePtr<IFontMgr> fonts(GetExecutionContextSession(), UseDefaultIID());
+		known = family != nil && face != nil && fonts != nil;
+		if (!known)
+			return nil;
+		PMString style(face->GetString());
+		return fonts->QueryFontFromDisplayName(family->GetString(), style);
 	}
 };
 

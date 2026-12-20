@@ -98,9 +98,14 @@ namespace KIDMCPTrial
 			2026-12-16); false (and why) when one could not be begun. */
 		bool Begin(std::string& why, const char* name = "KIDMCP trial");
 
-		/** (2026-12-16, the read tools) The step ENDED, not thrown away - for a script that turned out to read only: what is in
-			it stands (nothing, or the application settings a read may set). Finish's other way out, with no report. */
+		/** (2026-12-16, the read tools) The step ENDED, not thrown away - for a script that turned out to read only and to set
+			nothing: an empty step, which leaves no line in Edit > Undo. Finish's other way out, with no report. */
 		void Keep();
+
+		/** (2026-12-20, the read tools) The step THROWN AWAY with no report - for a script that changed no document but InDesign's
+			own settings (Find/Change's, defaults): what it set is taken back, and no step is left on the application's undo
+			history. Ended instead when a document closed during it (as the destructor). True when it was thrown away. */
+		bool Discard();
 
 		bool IsOpen() const { return fSeq != nil; }
 
@@ -154,7 +159,13 @@ namespace KIDMCPTrial
 		command interceptor (KIDMCPCmdWatch) - a class comparison, nothing of the document read. */
 	bool RefusesSave(ICommand* cmd);
 
-	/** How many saves RefusesSave refused since the last asking (or since a step began) - the count then reset. */
+	/** (2026-12-20, a tryout: save() of a document never saved, inside trial=true, stood on InDesign's Save As dialog - that
+		dialog comes before any command, so RefusesSave never saw it.) Whether a script's document.save() is refused before
+		InDesign's own provider is asked: while a trial's or a read's step is open. Counted, and its error set, as RefusesSave's.
+		Asked by the script provider, which takes document.save for this (KIDMCP.fr, KIDMCPScriptProvider::HandleMethodOnObjects). */
+	bool RefusesSaveCall();
+
+	/** How many saves RefusesSave and RefusesSaveCall refused since the last asking (or since a step began) - the count then reset. */
 	int TakeSavesRefused();
 
 	/** app.kesTrial(job) (2026-11-02): the job - a function, or a script's text - run in the engine of the script that called, as one ENTIRE_SCRIPT

@@ -235,10 +235,11 @@ namespace KIDMCPCmdWatch
 				KIDMCPTouchedPages::ShapeWord / LabelOf - "" for an object that is no spline or group. */
 			std::string	fShape;
 			std::string	fLabel;
+			uint32		fParent;	///< its parent's UID at that sight, raw (0: none read) - in fDb, like fPage
 
-			Placed() : fPage(0), fDb(nil), fClass(0) {}
+			Placed() : fPage(0), fDb(nil), fClass(0), fParent(0) {}
 			Placed(uint32 page, IDataBase* db, uint32 cls, const std::string& shape, const std::string& label)
-				: fPage(page), fDb(db), fClass(cls), fShape(shape), fLabel(label) {}
+				: fPage(page), fDb(db), fClass(cls), fShape(shape), fLabel(label), fParent(0) {}
 		};
 
 		/** "u139" -> the page it was on when it was first seen. Keyed exactly like fByObject. */

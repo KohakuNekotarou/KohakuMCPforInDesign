@@ -52,6 +52,7 @@
 #include <vector>
 
 #include "KIDMCPID.h"
+#include "KIDMCPSay.h"
 #include "KIDMCPDocWatch.h"
 #include "KIDMCPImageExport.h"			// DocumentClosing - a recording of the document that closes
 #include "IKIDMCPWindowQuery.h"	// DocumentHasWindow - a document open with NO window, named on ping (the UI half; nil without it)

@@ -819,3 +819,27 @@ fn rubies_and_what_a_run_is_set_in() {
     // (a run's attribute asked of a paragraph is told where it stands)
     assert!(at("//paragraph[@underline]").words.contains("@underline stand on run elements"));
 }
+
+
+#[test]
+fn an_attribute_its_element_never_carries_is_said() {
+    assert_eq!(step_attributes("//item[@page = '1']"), vec![("item".to_owned(), "page".to_owned())]);
+    assert_eq!(step_attributes("//item[not(@page)]"), vec![("item".to_owned(), "page".to_owned())]);
+    // (another step's attribute: a path's, an inner predicate's)
+    assert!(step_attributes("//item[parent::page/@name = '1']").is_empty());
+    assert_eq!(step_attributes("//page[item[@label = 'x']]"), vec![("item".to_owned(), "label".to_owned())]);
+    assert!(step_attributes("//item[contains(., '[@x]')]").is_empty());
+    let (element, attributes) = head_attributes("item @id=\"5\" @label=\"a \\\" @b=\\\"\" @class=\"Rectangle\"");
+    assert_eq!(element, "item");
+    assert_eq!(attributes, vec!["id", "label", "class"]);
+    let shown = |head: &str| Shown { head: head.to_owned(), at: String::new(), path: String::new(), target: None };
+    let tree = [shown("page @name=\"1\""), shown("item @id=\"5\" @class=\"Rectangle\""), shown("paragraph @page=\"1\"")];
+    let notes = attribute_notes("//item[@page = '1']", &tree);
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert!(notes[0].starts_with("the tree has no item with @page"), "{}", notes[0]);
+    assert!(notes[0].contains("item carries @id, @class"), "{}", notes[0]);
+    assert!(notes[0].contains("@page stands on paragraph"), "{}", notes[0]);
+    assert!(notes[0].contains("//page[@name = '1']//item"), "{}", notes[0]);
+    assert!(attribute_notes("//item[@class = 'Rectangle']", &tree).is_empty());
+    assert!(attribute_notes("//story[@page = '1']", &tree).is_empty(), "no story in the tree: nothing said");
+}

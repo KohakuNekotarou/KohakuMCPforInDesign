@@ -40,6 +40,18 @@ namespace KIDMCPScriptText
 		to = range.End();
 		return true;
 	}
+
+	/** Where the text of the story thread holding `at` ends: the index of the mark the thread ends in. Every thread of a text
+		model - the body, a cell, a footnote - ends in a return nobody typed, which the DOM never shows: a text object made of a
+		range that holds it is no object a script can read ("the object is no longer there"). The body's is the model's last
+		character only when no cell's or footnote's text stands after it. */
+	inline TextIndex ThreadTextEnd(const ITextModel* model, TextIndex at)
+	{
+		TextIndex start = 0;
+		int32 span = 0;
+		model->GetStoryThreadSpan(at, &start, &span);
+		return (span > 0) ? start + span - 1 : model->TotalLength() - 1;
+	}
 }
 
 #endif // __KIDMCPScriptText_h__

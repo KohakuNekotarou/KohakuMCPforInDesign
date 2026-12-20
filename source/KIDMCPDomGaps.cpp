@@ -129,6 +129,7 @@
 #include "KIDMCPClickEvents.h"		// LastClick - app.kesLastClick (2026-12-11)
 #include "KIDMCPStoryLock.h"			// HeldWords - kesPutBack into a locked story, refused as InDesign does
 #include "KIDMCPScriptingDefs.h"
+#include "KIDMCPScriptText.h"		// ThreadTextEnd
 
 namespace
 {
@@ -1416,7 +1417,9 @@ ErrorCode KIDMCPDomGaps::CommentTarget(IScriptRequestData* data, IScript* script
 			// NOT THE STORY'S LAST CHARACTER (2026-11-06, the 11-03 re-check's point 2): it is the story's end, no text a script
 			//  is given (text_focus's pins stop before it for the same reason) - a range reaching it ends before it. (Not met in
 			//  InDesign's own comment destinations so far; read, not measured.)
-			const int32 last = model->TotalLength() - 1;
+			// (2026-12-19: the end of ITS THREAD - the body's end stands before the cells' and footnotes' text in a story that
+			//  has any, and a range holding it is one no script can read; kesOverrides answered such a range, measured.)
+			const int32 last = KIDMCPScriptText::ThreadTextEnd(model, std::max<int32>(0, std::min<int32>(from, model->TotalLength() - 1)));
 			if (to > last)
 				to = last;
 			if (from > to)

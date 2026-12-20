@@ -36,6 +36,7 @@
 #include "ISpreadList.h"
 #include "IMasterSpreadList.h"		// a layer lives on the MASTER spreads too - see the look-ahead
 #include "IWorkspace.h"				// the application's defaults - KeepOnly's inApplication (2026-10-13)
+#include "DocFrameworkID.h"		// kFileListGetNthFileCmdBoss - a read of File > Open Recent's list is not recorded
 #include "DocumentID.h"				// kCloneDocCmdBoss - a copy of a document is not an edit of it (NoteOwnWork)
 #include "KIDMCPTrial.h"			// RefusesSave - no save inside a trial's or a read's step
 #include "LayerID.h"				// kDeleteLayerCmdBoss
@@ -70,6 +71,7 @@
 // Project includes:
 #include "KIDMCPID.h"
 #include "KIDMCPCmdWatch.h"
+#include "KIDMCPDiag.h"				// (test build) stack-of-command - TraceStackOf
 #include "KIDMCPLog.h"				// AddCommand - the command log (2026-11-08)
 // THE ONE DEPENDENCY THAT RUNS "UPWARDS", AND IT IS DELIBERATE. This file is a low-level resident
 // instrument and KIDMCPTouchedPages is a consumer of it, so an include in this direction deserves an
@@ -79,6 +81,7 @@
 // definitions of one question is a failure waiting to happen. Only that
 // one function is used; see its comment in KIDMCPTouchedPages.h (KIDMCPPixelRun.h until 2026-10-12).
 #include "KIDMCPTouchedPages.h"
+#include "KIDMCPSay.h"				// NotToACaller - a named command's class id is a test's, not a model's (2026-12-20)
 
 
 namespace
@@ -368,6 +371,9 @@ struct UidRecord
 		of PageOfItem keeps them out of this too), once per distinct object. */
 	std::string	fShapeAtSight;
 	std::string	fLabelAtSight;
+	/** WHAT IT STOOD IN AT THE SAME FIRST SIGHT (2026-12-20): its parent in the hierarchy, so that an image a script
+		swapped out is still known as the content of the frame it was in ("NOT EXPECTED" under expect=<that frame>). */
+	UID			fParentAtSight;
 
 	/** It HAD a page and was refused for not being a page item. A THIRD STATE, not a spare bool:
 		"no page" and "a page we would not use" are different facts, and collapsing them is what
@@ -413,7 +419,7 @@ struct UidRecord
 	uint64		fSightGen;
 
 	UidRecord()
-		: fLastAny(0), fPageAtSight(kInvalidUID), fDbAtSight(nil), fClassAtSight(kInvalidClass),
+		: fLastAny(0), fPageAtSight(kInvalidUID), fDbAtSight(nil), fClassAtSight(kInvalidClass), fParentAtSight(kInvalidUID),
 		  fPlaceRefused(false), fSeenAhead(false), fDbOverflow(false), fSightGen(0)
 	{
 		fDbSeen[0] = fDbSeen[1] = nil;
@@ -554,6 +560,7 @@ void Sight(UidRecord& rec, IDataBase* db, UID uid)
 	rec.fClassAtSight = kInvalidClass;
 	rec.fShapeAtSight.clear();
 	rec.fLabelAtSight.clear();
+	rec.fParentAtSight = kInvalidUID;
 	rec.fPlaceRefused = false;
 
 	const UID page = KIDMCPTouchedPages::PageOfItem(db, uid);
@@ -567,6 +574,8 @@ void Sight(UidRecord& rec, IDataBase* db, UID uid)
 			rec.fDbAtSight    = db;
 			rec.fShapeAtSight = KIDMCPTouchedPages::ShapeWord(db, uid);
 			rec.fLabelAtSight = KIDMCPTouchedPages::LabelOf(db, uid);
+			InterfacePtr<IHierarchy> node(db, uid, UseDefaultIID());
+			rec.fParentAtSight = (node != nil) ? node->GetParentUID() : kInvalidUID;
 		}
 		else
 		{
@@ -1154,6 +1163,7 @@ ICommandProcessor* QueryProcessor()
 // (the KIDMCPDefer work - an instrument retired 2026-10-11) - and paid again
 // here, writing this file.
 
+
 /** The interceptor itself.
 
 	READ THE RETURN VALUE FIRST: it is kCmdNotHandled on every path but ONE. This class is allowed
@@ -1195,15 +1205,25 @@ public:
 			if (cmd != nil && gQuiet == 0)		// a Quiet scope: our own housekeeping, not the script's work
 			{
 				logIt = true;		// the command log (2026-11-08) - written below, outside this lock
+				const ClassID cls = ::GetClass(cmd);
+				// A READ OF FILE > OPEN RECENT'S LIST IS NOBODY'S WORK (2026-12-19, measured with the stack - the test build's
+				//  switch stack-of-command): a moment after the list changed, or a document opened or closed, InDesign's own
+				//  Home screen reads the whole list again from the message loop - 17 to 19 of these - and a script's idle
+				//  processing between two requests lets that moment fall inside a call. They were said as the call's: "SUMMARY:
+				//  19 command(s)" under a call that only took a task start. The command reads; no generation moves for it and the
+				//  record does not hold it. (The log does, under All commands - KIDMCPLog's kQuietClasses.)
+				const bool readsRecentList = (cls == kFileListGetNthFileCmdBoss);
 
 				// THE RESIDENT HALF RUNS WHETHER OR NOT ANYBODY IS RECORDING: which documents a
 				// call's own work touched is asked of every call, armed recorder or not - and every
 				// command advances its document's generation, which seals verify's cache.
-				CountGeneration(cmd);
-				NoteOwnWork(cmd);
+				if (!readsRecentList)
+				{
+					CountGeneration(cmd);
+					NoteOwnWork(cmd);
+				}
 
 				// THE LAYOUT VIEW ASKED TO MOVE (gViewMoves): the page a view shows, or where it stands and at what zoom, about to change.
-				const ClassID cls = ::GetClass(cmd);
 				if (cls == kSetSpreadCmdBoss || cls == kZoomToCmdBoss)
 				{
 					if (gViewMoves.size() < kViewMovesKept)
@@ -1221,7 +1241,7 @@ public:
 						++gViewMovesLost;
 				}
 
-				if (gRecording)
+				if (gRecording && !readsRecentList)
 				{
 					Remember(cmd, inCall);
 					captureValues = true;
@@ -1843,6 +1863,9 @@ std::string KIDMCPCmdWatch::CommandNamesSince(size_t sinceMark, size_t maxShown,
 			order.push_back(cls);
 	}
 	std::ostringstream o;
+	bool printed = false;
+	int unnamed = 0;
+	std::string unnamedHex;
 	for (size_t i = 0; i < order.size() && i < maxShown; ++i)
 	{
 		const std::map<uint32, PMString>::const_iterator name = gClassNames.find(order[i]);
@@ -1856,12 +1879,30 @@ std::string KIDMCPCmdWatch::CommandNamesSince(size_t sinceMark, size_t maxShown,
 			if (boss != nullptr)
 				plain = boss;
 		}
-		o << (i ? " + " : "") << plain << (plain.empty() ? "" : " ") << "(0x" << std::hex << order[i] << std::dec << ")";
+		// (2026-12-20, a tester's: "Modify TOC Style Info (0x11613) x50" in an answer) The class id stands for a command InDesign
+		//  names nothing - its one handle; beside a name it is a test's, not a caller's (KIDMCPSay::NotToACaller).
+		std::ostringstream hex;
+		hex << "(0x" << std::hex << order[i] << std::dec << ")";
+		// ONE COUNT FOR THE COMMANDS NAMED NOTHING (2026-12-20, an evaluation: "(0xb674)" stood alone in an answer - an
+		//  internal handle no caller can use): their class ids are a test's.
+		if (plain.empty())
+		{
+			unnamed += counts[order[i]];
+			unnamedHex += (unnamedHex.empty() ? "" : " ") + hex.str();
+			continue;
+		}
+		o << (printed ? " + " : "") << plain << KIDMCPSay::NotToACaller(" " + hex.str());
+		printed = true;
 		if (counts[order[i]] > 1)
 			o << " x" << counts[order[i]];
 	}
+	if (unnamed > 0)
+	{
+		o << (printed ? " + " : "") << unnamed << " command(s) InDesign names nothing" << KIDMCPSay::NotToACaller(" " + unnamedHex);
+		printed = true;
+	}
 	if (order.size() > maxShown)
-		o << " + " << (order.size() - maxShown) << " more";
+		o << (printed ? " + " : "") << (order.size() - maxShown) << " more";
 	return o.str();
 }
 
@@ -1994,6 +2035,8 @@ void KIDMCPCmdWatch::Evidence(size_t sinceMark, Sighting& out)
 					Sighting::Placed(it->second.fPageAtSight.Get(), it->second.fDbAtSight,
 									 it->second.fClassAtSight.Get(), it->second.fShapeAtSight,
 									 it->second.fLabelAtSight);
+				out.fPlacedWhenSeen[key.str()].fParent =
+					(it->second.fParentAtSight != kInvalidUID) ? it->second.fParentAtSight.Get() : 0;
 			}
 			else if (it->second.fPlaceRefused)
 			{
@@ -2214,8 +2257,8 @@ void KIDMCPCmdWatch::ViewMovesSince(bool mainThread, std::string& io)
 	//  has heard of it, and a scroll within a page is no command at all.
 	const int all = spreads + zooms;
 	std::ostringstream o;
-	o << "\n\n[!] THE LAYOUT VIEW WAS ASKED TO MOVE SINCE YOUR LAST CALL - even where it came back to where it stood, a person saw it "
-		 "move unless it was stopped or hidden:";
+	// (2026-12-20, the audit of the answers: 430 characters - how it was counted is in the run tools' descriptions.)
+	o << "\n\n[!] THE LAYOUT VIEW WAS ASKED TO MOVE SINCE YOUR LAST CALL (a person saw it):";
 	if (spreads > 0)
 		o << " the page shown " << spreads << " time(s) (kSetSpreadCmdBoss - to " << pages.str() << ")";
 	if (zooms > 0)
@@ -2228,8 +2271,7 @@ void KIDMCPCmdWatch::ViewMovesSince(bool mainThread, std::string& io)
 		  << (all - inCall - byScript) << " with none (a person's action, or InDesign's own)";
 	else if (all - inCall > 0)
 		o << " (no script running: a person's action, or InDesign's own)";
-	o << ". Counted as the command processor was asked - another plug-in's interceptor may have stopped one; a scroll within a page "
-		 "is no command and is not counted.";
+	o << ".";
 	io += o.str();
 }
 

@@ -100,14 +100,14 @@ bool KIDMCPDefaultsSize::Bytes(long long& bytes)
 	return true;
 }
 
-std::string KIDMCPDefaultsSize::Line()
+std::string KIDMCPDefaultsSize::Line(bool brief, bool opening)
 {
 	long long now = 0;
 	if (gPath.empty() || !SizeOf(gPath, now))
 	{
 		// No file yet is a Defaults made anew in this run (written when InDesign quits): said so, with its place.
 		if (!gPath.empty() && gBytesAtStart < 0)
-			return "InDesign Defaults: not there yet - InDesign writes it when it quits." + Place();
+			return brief ? std::string() : "InDesign Defaults: not there yet - InDesign writes it when it quits." + Place();
 		// Unreadable is said ONCE, by the first ping that meets it: on every ping it would be noise.
 		static std::atomic<bool> said(false);
 		if (said.exchange(true))
@@ -115,11 +115,22 @@ std::string KIDMCPDefaultsSize::Line()
 		return Note(0, 0, false);
 	}
 	const long long atStart = gBytesAtStart < 0 ? now : gBytesAtStart;
+	// (2026-12-20, a tryout: "the warning stands on every ping") brief: only a file that has grown since KIDMCP started - the size
+	//  it had then, large or not, was said in the caller's first ping and is no news after.
+	if (brief && now <= atStart && !opening)
+		return std::string();
 	const std::string warning = Note(now, atStart, true);
+	// (2026-12-20) A caller's first ping: the warning and what it causes - where the file is and how it is made anew, ping full=true.
+	if (brief && opening)
+		return warning;
 	if (!warning.empty())
-		return warning + Place();
+	{
+		// (brief: the size - the warning's first sentence - without what it causes and where the file is)
+		const size_t cause = warning.find(". A bloated");
+		return brief ? (cause == std::string::npos ? warning : warning.substr(0, cause + 1)) : warning + Place();
+	}
 	// (2026-11-24) Nothing to warn of: its size all the same, in one quiet line - a script asks app.kesDefaultsSize.
-	return "InDesign Defaults: " + MB(now) + " MB (" + MB(atStart) + " MB when KIDMCP started)." + Place();
+	return "InDesign Defaults: " + MB(now) + " MB (" + MB(atStart) + " MB when KIDMCP started)." + (brief ? std::string() : Place());
 }
 
 // End, KIDMCPDefaultsSize.cpp.

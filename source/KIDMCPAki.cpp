@@ -51,6 +51,7 @@
 #include <limits>
 #include <map>
 #include <vector>
+#include "TextChar.h"				// kTextChar_TableContinued
 
 namespace
 {
@@ -359,8 +360,14 @@ ErrorCode KIDMCPAki::Read(const ScriptID& propID, IScriptRequestData* data, IScr
 		}
 	}
 
-	for (size_t i = 0; i < before.size(); ++i)
+	// One entry for each character A SCRIPT COUNTS: a table stands in the text as its anchor and one more character for every
+	// row after the first, and the DOM's characters show the anchor alone - with those in, every entry after a table stood
+	// (rows - 1) off the character it is of (measured 2026-12-19: 56 entries for a story of 55 characters).
+	TextIterator character(model, first);
+	for (size_t i = 0; i < before.size(); ++i, ++character)
 	{
+		if ((*character).GetValue() == static_cast<uint32>(kTextChar_TableContinued))
+			continue;
 		ScriptListData pair;
 		pair.push_back(Side(before[i]));
 		pair.push_back(Side(after[i]));

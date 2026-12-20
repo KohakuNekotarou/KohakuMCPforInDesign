@@ -330,6 +330,29 @@ std::string DisplayName(PMString name)
 }
 
 
+/** Which way an item that says its state in its LABEL stands: 1 on (it offers to hide: "Hide Hidden Characters"), 0 off (it
+	offers to show), -1 when the label says neither.
+	WHY (2026-12-20): want= read the checkmark alone, and these items never set one - "Show Hidden Characters" pressed with
+	 want=checked showed them, and want=unchecked left them showing as "already unchecked": a person's view stayed changed.
+	READ FROM THE REGISTERED WORDS AND FROM THE SHOWN ONES, both: the words an item registers are English in every UI
+	 language where it registers words at all, and the shown ones are English in an English UI. Where neither begins with
+	 the two words (a UI language whose items register keys), -1 - and want= says it decided on the checkmark. */
+int LabelSaysOn(const PMString& raw)
+{
+	PMString key(raw);
+	key.SetTranslatable(kFalse);
+	const std::string forms[2] = { WithoutMnemonics(key.GetUTF8String()), DisplayName(raw) };
+	for (size_t i = 0; i < 2; ++i)
+	{
+		if (forms[i].compare(0, 5, "Hide ") == 0)
+			return 1;
+		if (forms[i].compare(0, 5, "Show ") == 0)
+			return 0;
+	}
+	return -1;
+}
+
+
 /** An action's name, as DisplayName shows it, with a mark when it is a STRING KEY the string table handed back instead of
 	words (2026-10-17 - the open proposal from another plug-in's tier switch of 10-14). The shape: "0x", hex digits, then a name ending
 	"Key", no blank - "0x1EA600kOtherRowMenuKey", or "0x...InternalPopupMenuNameKey".
@@ -517,15 +540,22 @@ bool KIDMCPUIActionQuery::Invoke(int32 actionId, int32 want, std::string& out)
 	//  SUCCESS FOR A STATE THAT IS NOT THERE** - the comparison stayed armed and the next call, which
 	//  needed it stopped, was refused as disabled. One read cannot tell a label-toggle from a
 	//  genuinely unchecked item, so the answer NAMES WHAT IT DECIDED ON and the caller does the rest.
+	// AND A "Show ..." / "Hide ..." ITEM IS READ BY ITS LABEL (LabelSaysOn): one that offers to hide is on.
 	const bool checked0 = (state0 & kSelectedAction) != 0;
-	if ((want == 1 && checked0) || (want == 2 && !checked0))
+	const int label0 = checked0 ? -1 : LabelSaysOn(name0);
+	const bool on0 = checked0 || label0 == 1;
+	if ((want == 1 && on0) || (want == 2 && !on0))
 	{
 		std::ostringstream o;
-		o << "NOT fired: \"" << DisplayName(name0) << "\" (id " << actionId << ") already reads "
-		  << (checked0 ? "checked" : "unchecked") << ", which is what you asked for."
-		  << " (Decided on the CHECKMARK alone. An item that carries its state in its LABEL instead"
-			 " - the name changes, the tick never does - reads unchecked forever and is never fired"
-			 " this way. If this is one of those, ask again without want.)";
+		o << "NOT fired: \"" << DisplayName(name0) << "\" (id " << actionId << ") already reads ";
+		if (label0 >= 0)
+			o << (on0 ? "on" : "off") << " - it says its state in its label, and it offers to " << (on0 ? "hide" : "show")
+			  << " - which is what you asked for.";
+		else
+			o << (checked0 ? "checked" : "unchecked") << ", which is what you asked for."
+			  << " (Decided on the CHECKMARK alone. An item that carries its state in its LABEL instead"
+				 " - the name changes, the tick never does - reads unchecked forever and is never fired"
+				 " this way. If this is one of those, ask again without want.)";
 		out = o.str();
 		return true;
 	}
@@ -561,7 +591,11 @@ bool KIDMCPUIActionQuery::Invoke(int32 actionId, int32 want, std::string& out)
 	// SAID, NOT CORRECTED. Some items report their state one step late (the label lag the tool
 	//  description warns about), so firing again here could undo what the first press did.
 	const bool checked1 = (state1 & kSelectedAction) != 0;
-	if ((want == 1 && !checked1) || (want == 2 && checked1))
+	const int label1 = checked1 ? -1 : LabelSaysOn(name1);
+	const bool on1 = checked1 || label1 == 1;
+	if (label1 >= 0)
+		o << " - its state is in its label: " << (on1 ? "ON" : "OFF") << " now (it offers to " << (on1 ? "hide" : "show") << ")";
+	if ((want == 1 && !on1) || (want == 2 && on1))
 		o << "\nWARNING: you asked for " << (want == 1 ? "checked" : "unchecked")
 		  << " and it reads the other way afterwards. Some items report one step late - read "
 			 "it again with inspect_ui action='actions' before firing again.";

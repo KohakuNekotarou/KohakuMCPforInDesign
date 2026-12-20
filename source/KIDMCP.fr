@@ -1057,6 +1057,17 @@ resource VersionedScriptElementInfo(1)
 				Object{ kApplicationObjectScriptElement },
 			}
 		}
+		// document.save() - InDesign's own element, handled here (2026-12-20, KIDMCPTrial::RefusesSaveCall): refused while a trial's
+		//  or a read's step is open (a document never saved raises the Save As dialog before any command the step could refuse);
+		//  otherwise InDesign's own provider answers as ever. Both editions: app.kesTrial is the scripts-only edition's too.
+		Provider
+		{
+			kKIDMCPScriptProviderBoss,
+			{
+				Object{ kDocumentObjectScriptElement },
+				Method{ kSaveDocumentMethodScriptElement },
+			}
+		}
 		// showDestination() of a hyperlink and of a URL destination - the same gate: a URL opens the web browser (KIDMCPDoScriptGate.h).
 		Provider
 		{
@@ -1296,7 +1307,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPOverridesPropertyScriptElement,
 			p_KIDMCPOverrides,
 			"kes overrides",				// name -> paragraph.kesOverrides[0] = [text, {pointSize: 14, fillColor: ...}]
-			"What of this text's formatting is its own - the local overrides the Paragraph Styles and Character Styles panels mark with a \"+\": [[text, {property: value, ...}], ...], each run of the text with overrides of its own or of its paragraph, as a Text object, with the overridden properties by the DOM's own names and their values now, as text.properties gives them - so other.properties = run[1] puts the same overrides on other text; [] when it has none. styleOverridden says only whether there are any; a script finds which by comparing every property with its styles'. Read from the text's own attribute runs (IAttributeStrand) and the DOM's map from an attribute to its properties; an override no DOM property stands for is not listed. Read-only. Without this plug-in it is undefined.",
+			"What of this text's formatting is its own - the local overrides the Paragraph Styles and Character Styles panels mark with a \"+\": [[text, {property: value, ...}], ...], each run of the text with overrides of its own or of its paragraph, as a Text object, with the overridden properties by the DOM's own names and their values now, as text.properties gives them - so other.properties = run[1] puts the same overrides on other text; [] when it has none. Asked of a Story, its tables' cells and its footnotes are read too, after its own text. styleOverridden says only whether there are any; a script finds which by comparing every property with its styles'. Read from the text's own attribute runs (IAttributeStrand) and the DOM's map from an attribute to its properties; an override no DOM property stands for is not listed. Read-only. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ ObjectType( kTextObjectScriptElement ), RecordType( kTextObjectScriptElement ) } },
 			{}
 			kNoAttributeClass,
@@ -1306,7 +1317,7 @@ resource VersionedScriptElementInfo(1)
 			kKIDMCPRunInStylesPropertyScriptElement,
 			p_KIDMCPRunInStyles,
 			"kes run in styles",			// name -> paragraph.kesRunInStyles[0] = [text, [characterStyle, ...]]
-			"Which character styles this text's paragraphs give it by their nested styles, nested line styles and GREP styles - the formatting a person sees and appliedCharacterStyle and textStyleRanges never show: [[text, [characterStyle, ...]], ...], each run of the text such a style formats as a Text object, with the character styles on it in the order they apply (more than one where a GREP style lies over a nested one); [None] left out; [] when none does. Read as InDesign composes them (IRunInStylesUtils, the composer's own reckoning): a nested style's \"through the first tab\" or \"up to 2 sentences\", a GREP style's expression and a nested line style's lines as they fall now - the story is composed first where an edit left it. Read-only. Without this plug-in it is undefined.",
+			"Which character styles this text's paragraphs give it by their nested styles, nested line styles and GREP styles - the formatting a person sees and appliedCharacterStyle and textStyleRanges never show: [[text, [characterStyle, ...]], ...], each run of the text such a style formats as a Text object, with the character styles on it in the order they apply (more than one where a GREP style lies over a nested one); [None] left out; [] when none does. Asked of a Story, its tables' cells and its footnotes are read too, after its own text. Read as InDesign composes them (IRunInStylesUtils, the composer's own reckoning): a nested style's \"through the first tab\" or \"up to 2 sentences\", a GREP style's expression and a nested line style's lines as they fall now - the story is composed first where an edit left it. Read-only. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ ObjectType( kTextObjectScriptElement ), ObjectArrayType( kCharacterStyleObjectScriptElement, kVariableLength ) } },
 			{}
 			kNoAttributeClass,
@@ -2145,6 +2156,8 @@ resource VersionedScriptElementInfo(1)
 				Method{ kKIDMCPTypeEachMethodScriptElement },
 				Property{ kKIDMCPInkPropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPAkiPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPGlyphsPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPGlyphSubstitutionsPropertyScriptElement, kReadOnly },
 			}
 		}
 		Method
@@ -2204,6 +2217,27 @@ resource VersionedScriptElementInfo(1)
 			"kes aki",							// name -> var aki = story.texts[0].kesAki;   // [[0, 0], [0, 50], [50, 0], ...] (2026-12-11 - KIDMCPAki)
 			"Each character's aki as InDesign composed it: for every character of the text - a story, a paragraph, a line, a cell's text, any run of characters - [before, after], the space set before and after the character's body, as percentages of its em along the line (two places). The body is the character's own box as the mojikumi set sees it: a full-width bracket, comma or full stop is half an em, a middle dot a quarter, a kana or a kanji the whole em, a Roman letter its advance. Tracking, kerning and tsume are taken off: what is left is the aki the composer set - the mojikumi set's spacing, justification, the space between Japanese and Roman text. Where InDesign's own numbers stop - leadingAki, trailingAki and the mojikumi set say what was asked, horizontalOffset where each caret stands - this says what each character got. Where Metrics kerning moves Japanese characters - the English edition's default - InDesign reports the move nowhere apart: a side a Japanese character takes part in is the space as set, the move in it (kerningMethod Metrics - Roman Only or None leaves them unmoved). NothingEnum.NOTHING for a side that cannot be told apart: a character laid out nowhere (overset, hidden); one that is not exactly one glyph of its own (a ligature, a tab, a return, InDesign's marks); proportional metrics (otfProportionalMetrics); ruby's base, warichu, tatechuyoko, a drop cap; a Roman character in vertical text. The text is composed first where an edit left it. Read-only, and nothing in the document changes - the document is not marked changed. Refused in words: more than 100000 characters in one reading. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ RealType, EnumType( kNothingEnumScriptElement ) } },
+			{}
+			kNoAttributeClass,
+		}
+		// What a composed line draws for its characters (2026-12-19 - KIDMCPGlyphRuns): read from the wax and the font, nothing of it in an IDML.
+		Property
+		{
+			kKIDMCPGlyphsPropertyScriptElement,
+			p_KIDMCPGlyphs,
+			"kes glyphs",						// name -> story.texts[0].kesGlyphs   // [[80], [271], [], [], [68], [70]]  "office"
+			"The glyphs InDesign drew for each character of the text - a story, a paragraph, a line, a cell's text, any run of characters - one entry a character, as text.characters counts them: the IDs of its glyphs in the font that draws them (in a composite font: in its entry's font, as character.kesGlyphID). A ligature's glyph stands at its first character and its other characters are []: two equal letters drawn as one glyph read [[g], []], as two glyphs [[g], [g]]. One character can have several glyphs (a sharp s in All Caps: two S); the hyphen InDesign draws where a line breaks a word stands with the character before the break. [] too for a character that draws nothing (a paragraph's end); NothingEnum.NOTHING for one laid out nowhere (overset, hidden) and for a table's anchor. A place holder of the Glyphs panel (kesInsertGlyph) reads the glyph it draws. The story is composed first where an edit left it; nothing in the document changes. A story in no text frame (an XML story not placed yet) is refused. 100000 characters at the most in one reading. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ Int32ArrayType( kVariableLength ), EnumType( kNothingEnumScriptElement ) },
+			{}
+			kNoAttributeClass,
+		}
+		Property
+		{
+			kKIDMCPGlyphSubstitutionsPropertyScriptElement,
+			p_KIDMCPGlyphSubstitutions,
+			"kes glyph substitutions",		// name -> story.kesGlyphSubstitutions   // [[text, "ligature", [271], ["liga"], ""], ...]
+			"Every place of the text where what is drawn is not each character's own glyph in its font: [[text, kind, glyphs, features, glyphOf], ...] in the text's order. text: the characters, a Text. kind: \"ligature\" (several characters, one glyph the font gives for them), \"alternate\" (another glyph the font gives for the character: a small cap, a swash, a traditional form), \"case\" (the other case's glyph: All Caps, small caps a font has no glyphs for), \"glyph ID\" (a place holder that draws a glyph put in by its ID), \"variation\" (a character and its variation selector), \"composed\" (a letter and its combining mark drawn as the one glyph of what they compose to), \"other character\" (the own glyph of a character that is not these, with no feature of the font leading there - how a broken font or a wrong substitution shows), \"unexplained\" (a glyph no character owns and the font names no feature for; a form the World-Ready composer shapes in context reads so too). glyphs: the glyph IDs drawn. features: every OpenType feature the font names as giving the glyph for these characters, as \"liga\" or \"aalt:2\" (the tag, and the choice where it is not the first) - aalt left out where another does, [] where the font names none; the font cannot say which of several the text asked for. glyphOf: the characters the glyphs are the own glyphs of, \"\" where one is no character's own. Neighbouring characters of one kind and feature come as one entry. Asked of a Story, its tables' cells and its footnotes are read too, after its own text; of any other text, that text alone. Not listed: a character's own glyph as set horizontally or vertically, white space, InDesign's own marks, the hyphen of a word broken at a line's end, what draws nothing, text laid out nowhere, text whose font is not on this computer (kesGlyphs reads the glyphs of the font InDesign sets it in instead). To find what nothing in the font explains, keep the entries whose kind is \"other character\" or \"unexplained\". The story is composed first where an edit left it; nothing in the document changes. 100000 characters and 20000 entries at the most in one reading. Without this plug-in it is undefined.",
+			VariableArrayType( kVariableLength ){ VariableArrayType( 5 ){ ObjectType( kTextObjectScriptElement ), StringType, Int32ArrayType( kVariableLength ), StringArrayType( kVariableLength ) } },
 			{}
 			kNoAttributeClass,
 		}
@@ -4100,6 +4134,31 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPFontInstallTimePropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPFontUnderlineOffsetPropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPFontUnderlineWeightPropertyScriptElement, kReadOnly },
+				Method{ kKIDMCPGlyphAccessMethodScriptElement },
+				Method{ kKIDMCPGlyphsOfMethodScriptElement },
+			}
+		}
+		// A font's glyphs asked by themselves (2026-12-19 - KIDMCPGlyphRuns): what text.kesGlyphSubstitutions decides from.
+		Method
+		{
+			kKIDMCPGlyphAccessMethodScriptElement,
+			e_KIDMCPGlyphAccess,
+			"kes glyph access",				// name -> font.kesGlyphAccess(271)   // [["ffi", ["liga"]]]
+			"How this font reaches one of its glyphs: [[characters, features], ...]. The character the glyph is the own glyph of comes first, with no features (left out where it is no character's own); then each way an OpenType feature leads there - the characters it replaces, and the features as \"liga\" or \"aalt:2\" (the tag, and the choice where it is not the first). A ligature answers its characters ([\"ffi\", [\"liga\"]]), a small cap its letter and \"smcp\". []: nothing in the font names characters for the glyph. Of a composite font: the index of its entry (compositeFontEntries: 0 the first) x 65536 + the glyph's ID in that entry's font, as kesInsertGlyph takes. NothingEnum.NOTHING for a font that is not on this computer. Refused for a number that is no glyph of the font. Without this plug-in it is undefined.",
+			VariableType{ VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ StringType, StringArrayType( kVariableLength ) } }, EnumType( kNothingEnumScriptElement ) }, "the ways to the glyph",
+			{
+				p_KIDMCPGlyphID, "kes glyph", "The glyph's ID (GID/CID) in this font, a whole number from 0.", Int32Type, kRequired,
+			}
+		}
+		Method
+		{
+			kKIDMCPGlyphsOfMethodScriptElement,
+			e_KIDMCPGlyphsOf,
+			"kes glyphs of",					// name -> font.kesGlyphsOf("ffi")   // [71, 71, 74]
+			"This font's own glyph of each character of a string, as set horizontally with no feature applied: one glyph ID a character (a character past U+FFFF is one). 0 for a character the font has no glyph for. What text.kesGlyphs reads where nothing was substituted. A composite font answers the index of the entry that draws the character x 65536 + the glyph's ID in that entry's font. NothingEnum.NOTHING for a font that is not on this computer. Without this plug-in it is undefined.",
+			VariableType{ Int32ArrayType( kVariableLength ), EnumType( kNothingEnumScriptElement ) }, "one glyph ID a character",
+			{
+				p_KIDMCPTypeCharacters, "kes characters", "The characters asked.", StringType, kRequired,
 			}
 		}
 		Property
@@ -4741,6 +4800,8 @@ resource VersionedScriptElementInfo(2)
 				Object{ kTextObjectScriptElement },
 				Property{ kKIDMCPInkPropertyScriptElement, kReadOnly },
 				Property{ kKIDMCPAkiPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPGlyphsPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPGlyphSubstitutionsPropertyScriptElement, kReadOnly },
 			}
 		}
 		Provider

@@ -2299,7 +2299,7 @@ ErrorCode KIDMCPFormulaPath::Warp(const ScriptID& methodID, IScriptRequestData* 
 	const bool across = program.Gives("dx"), up = program.Gives("dy");
 	if (!across && !up)
 	{
-		why = "the formula gives neither dx nor dy - how far a place moves across and up, in the rulers' units, from x and y (where it is in the shape's box, from its bottom left), u (how far along its path, 0 to 1), w and h (the box's size) and p (its path's number)";
+		why = "the formula gives neither dx nor dy - how far a place moves across and up, in the rulers' units, from x and y (where it is in the shape's box, from its bottom left), u (how far along its path, 0 to 1), w and h (the box's size) and p (its path's number) - \"dy = -30*sin(pi*x/w)\" lifts the middle into an arch";
 		return kInvalidParameterError;
 	}
 
@@ -2418,7 +2418,7 @@ ErrorCode KIDMCPFormulaPath::Taper(const ScriptID& methodID, IScriptRequestData*
 		return kInvalidParameterError;
 	if (!program.Gives("width"))
 	{
-		why = "the formula gives no width - how wide the line is at a place, in the unit a stroke's weight is in, from u (how far along its path the place is, 0 to 1), s (the length up to it) and len (the path's whole length), both in the rulers' units, and p (its path's number)";
+		why = "the formula gives no width - how wide the line is at a place, in the unit a stroke's weight is in, from u (how far along its path the place is, 0 to 1), s (the length up to it) and len (the path's whole length), both in the rulers' units, and p (its path's number) - \"width = 8*sin(pi*u)\" swells in the middle and comes to a point at both ends";
 		return kInvalidParameterError;
 	}
 

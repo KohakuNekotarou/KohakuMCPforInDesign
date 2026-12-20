@@ -111,6 +111,10 @@ ErrorCode KIDMCPRunInStyles::Get(IScriptRequestData* data, IScript* script, std:
 	// Paragraph by paragraph, from the one the text begins in; each run where its paragraph puts it, clipped to the text.
 	for (int32 start = ParagraphStart(model, from); start < to && start < total;)
 	{
+		// A run stops before the mark its story thread ends in (KIDMCPScriptText::ThreadTextEnd): the body's is the model's last
+		// character only when the story has no table and no footnote (2026-12-19, a line style on the last paragraph of a story
+		// with a table gave a text that was "no longer there").
+		const int32 threadEnd = KIDMCPScriptText::ThreadTextEnd(model, start);
 		const int32 end = ParagraphEnd(model, start, total);
 		RunInStyleResults runs;
 		int32 left = 0;
@@ -119,7 +123,7 @@ ErrorCode KIDMCPRunInStyles::Get(IScriptRequestData* data, IScript* script, std:
 		for (size_t i = 0; i < runs.size() && at < end; ++i)
 		{
 			const RunInStyleResult& run = runs[i];
-			const int32 a = std::max(at, from), b = std::min(at + run.Length(), std::min(to, end));
+			const int32 a = std::max(at, from), b = std::min(at + run.Length(), std::min(std::min(to, end), threadEnd));
 			at += run.Length();
 			if (a >= b)
 				continue;

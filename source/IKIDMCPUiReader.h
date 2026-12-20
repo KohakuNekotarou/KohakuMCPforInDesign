@@ -592,6 +592,13 @@ public:
 	/** text shown to the person in a warning once InDesign is idle and no command runs - asked for in the middle of the command
 		that read. Main thread. */
 	virtual void ShowImportProblems(const std::string& text) = 0;
+
+	// ---- A DOCUMENT'S WINDOW MADE THE FRONT ONE (2026-12-20, document action=activate). APPENDED LAST.
+
+	/** The first layout window of the document in `db` (IPresentationList's order) made the active presentation -
+		IDocumentPresentation::MakeActive, what a click in it does. Main thread.
+		@return false with `why` when the document has no layout window. */
+	virtual bool ActivateDocument(IDataBase* db, std::string& why) = 0;
 };
 
 /** ShortcutSets' flags (2026-11-03). */

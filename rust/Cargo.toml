@@ -25,12 +25,15 @@
 #             from (2026-11-25)
 #   kid-aki   the aki of a composed character: the space InDesign set before and after its body, tracking, kerning and
 #             tsume taken off (text.kesAki, 2026-12-11; no unsafe code, no other crates)
+#   kid-answer  what an answer need not say again: an explanation said once to each caller (the spans the plug-in
+#             marks in what it answers), and changes that say the same thing told as one (2026-12-20; no unsafe code,
+#             no other crates)
 #   kid-capi  the C entry points the plug-in calls (kohaku_idmcp.lib, include/kid/kid_pdf.h and kid_svg.h; the spatial
 #             index's and the shapes': include/kid/kid_spatial.h)
 # What goes here: code that reads somebody else's bytes, or is arithmetic, and needs nothing of the InDesign SDK.
 [workspace]
 resolver = "3"
-members = ["kid-pdf", "kid-svg", "kid-ruby", "kid-index", "kid-order", "kid-formula", "kid-tables", "kid-repeat", "kid-plugcfg", "kid-ffi", "kid-spatial", "kid-reading", "kid-xpath", "kid-aki", "kid-capi"]
+members = ["kid-pdf", "kid-svg", "kid-ruby", "kid-index", "kid-order", "kid-formula", "kid-tables", "kid-repeat", "kid-plugcfg", "kid-ffi", "kid-spatial", "kid-reading", "kid-xpath", "kid-aki", "kid-glyphs", "kid-answer", "kid-capi"]
 # kid-doctree is NOT a member, being another plug-in's as much as this plug-in's: another plug-in's Rust half builds it, and so does this workspace
 # through kid-xpath (2026-12-09) - SO EVERY BUILD OF KIDMCP NEEDS KohakuXSLT's SOURCES BESIDE IT (..\..\KohakuXSLT\source\kx, by path;
 # kx has no crates of its own). Its own tests run where it stands (cd kid-doctree; cargo test).

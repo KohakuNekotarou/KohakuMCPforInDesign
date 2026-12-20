@@ -90,6 +90,7 @@
 #include "IDocument.h"			// GetName - document.kesName
 #include "IStringData.h"		// kSetDocNameCmdBoss carries the name here
 #include "DocumentID.h"			// kSetDocNameCmdBoss
+#include "DocFrameworkID.h"		// kDocumentScriptProviderBoss - document.save() handed on to InDesign's own provider
 #include "KIDMCPPixelHash.h"		// page.kesPixelHash / kesPixelHashGrid (2026-11-07 evening)
 #include "KIDMCPStoryLock.h"		// story.kesLocked - a story's text locked against editing (2026-11-07); Held
 #include "KIDMCPStoryVertical.h"	// story.kesVertical - a story set vertically, in every language version (2026-11-12)
@@ -111,6 +112,7 @@
 #include "KIDMCPFormulaPath.h"		// pageItem.kesPlot / kesShape / kesDrawPart / kesPointsAlong, app.kesShowNow / kesShapes (2026-11-12)
 #include "KIDMCPFormulaText.h"		// text.kesStyleEach (2026-11-12)
 #include "KIDMCPAki.h"				// text.kesAki (2026-12-11)
+#include "KIDMCPGlyphRuns.h"			// text.kesGlyphs / kesGlyphSubstitutions (2026-12-19)
 #include "KIDMCPPictureRaster.h"
 #include "KIDMCPEpubPrefs.h"		// document.kesEpubCoverAltText and its two (2026-11-10)
 #include "KIDMCPInksAt.h"			// page.kesInksAt(point) - the CMYK a point prints (2026-11-07)
@@ -870,6 +872,17 @@ ErrorCode KIDMCPScriptProvider::AccessProperty(ScriptID propID, IScriptRequestDa
 			return Thrown(result, why);
 		}
 
+		case p_KIDMCPGlyphs:
+		case p_KIDMCPGlyphSubstitutions:
+		{
+			// text.kesGlyphs / kesGlyphSubstitutions (2026-12-19 - KIDMCPGlyphRuns): read-only; what cannot be read is thrown in words.
+			if (data->IsPropertyPut())
+				return RefuseWrite(data, propID);
+			std::string why;
+			const ErrorCode result = (propID.Get() == p_KIDMCPGlyphs) ? KIDMCPGlyphRuns::Glyphs(propID, data, script, why) : KIDMCPGlyphRuns::Substitutions(propID, data, script, why);
+			return Thrown(result, why);
+		}
+
 		case p_KIDMCPVertical:
 		{
 			// story.kesVertical (2026-11-12 - KIDMCPStoryVertical): read and written; what cannot be done is thrown in words.
@@ -976,6 +989,24 @@ void KIDMCPScriptProvider::HandleMethodOnObjects(ScriptID methodID, IScriptReque
 		return;
 	}
 	// (story.remove() of an internal story was taken here 2026-11-06 to 2026-11-07 - taken out with the internal stories.)
+	if (methodID.Get() == e_Save)
+	{
+		// document.save() (2026-12-20, KIDMCPTrial::RefusesSaveCall): refused while a trial's or a read's step is open - the Save As
+		//  dialog of a document never saved stands before any command the step could refuse. Otherwise InDesign's own provider
+		//  answers, as it always did.
+		if (KIDMCPTrial::RefusesSaveCall())
+		{
+			for (size_t i = 0; i < scriptList.size(); ++i)
+				data->AppendReturnData(scriptList[i], methodID, kFailure);
+			return;
+		}
+		InterfacePtr<IScriptProvider> native(::CreateObject2<IScriptProvider>(kDocumentScriptProviderBoss));
+		if (native != nil)
+		{
+			native->HandleMethodOnObjects(methodID, data, scriptList);
+			return;
+		}
+	}
 	CScriptProvider::HandleMethodOnObjects(methodID, data, scriptList);
 }
 

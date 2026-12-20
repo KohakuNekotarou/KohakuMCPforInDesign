@@ -36,9 +36,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		// It says MCP rather than HTTP first because MCP is what a caller is looking for.
 		kKIDMCPUIHttpServerMenuKey,		"MCP HTTP Server",
 		// ("Open MCP HTTP Server at Startup" stood here, 2026-09-04 to 2026-11-06 - the door's item keeps its state now.)
-		// The one item of MCP Settings that is ticked from the first start: verifying is the safe state, and doing nothing
-		// leaves it. (For an hour on 2026-11-10 its words were the reverse, so that every item began unticked.)
-		kKIDMCPUIVerifyEveryChangeMenuKey,	"Verify Every Change",
+		// ("Verify Every Change" stood here, 2026-09-04 to 2026-12-20 - a call always reports what it touched now.)
 		// The real-input switch. *IT SAYS WHAT IT GIVES AWAY, not what it enables: "Allow" is the
 		// word that makes a person read it as a permission rather than a feature.
 		kKIDMCPUIInputSwitchMenuKey,	"Allow Keyboard and Mouse Input",
@@ -47,6 +45,21 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		// Files on This PC", which did not say what would be saved.
 		kKIDMCPUIFileSwitchMenuKey,		"Save Debug Info on This PC",
 		kKIDMCPUICopySwitchMenuKey,		"Save a Copy at Each Task Start",
+		// (2026-12-19) Whether a script the AI runs may keep Python functions as files on this PC, for its later scripts.
+		kKIDMCPUIHelperSwitchMenuKey,	"Let the AI Keep Helper Scripts",
+		kKIDMCPUIHelperListMenuKey,		"List Kept Helper Scripts...",
+		// (2026-12-19) How many of those copies a document keeps: the sub-menu, and the numbers in it.
+		kKIDMCPUICopiesToKeepMenuKey,	"Task Start Copies to Keep",
+		kKIDMCPUICopiesKept1MenuKey,	"1",
+		kKIDMCPUICopiesKept2MenuKey,	"2",
+		kKIDMCPUICopiesKept3MenuKey,	"3",
+		kKIDMCPUICopiesKept4MenuKey,	"4",
+		kKIDMCPUICopiesKept5MenuKey,	"5",
+		kKIDMCPUICopiesKept6MenuKey,	"6",
+		kKIDMCPUICopiesKept7MenuKey,	"7",
+		kKIDMCPUICopiesKept8MenuKey,	"8",
+		kKIDMCPUICopiesKept9MenuKey,	"9",
+		kKIDMCPUICopiesKept10MenuKey,	"10",
 		// (2026-11-24) The door's first alert: copies the line that registers an MCP client with the door's pass.
 		kKIDMCPUICopyConnectLineKey,	"Copy the Line",
 		// (2026-11-24) The switches' alert: shows KIDMCPSettings.json in Explorer, as the Links panel's Reveal in Explorer does.
@@ -56,7 +69,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		kKIDMCPUIShowWhereButtonKey,	"Show Where",
 		kKIDMCPUITakeBackJobMenuKey,	"History: Take Back the Job...",
 		kKIDMCPUITakeBackButtonKey,		"Take Back What Can Be",
-		// (2026-11-10) The sub-menu of the five switches here - each off until a person turns it on, but Verify Every Change.
+		// (2026-11-10) The sub-menu of the switches here - each off until a person turns it on.
 		kKIDMCPUISettingsMenuKey,		"MCP Settings",
 		kKIDMCPUIPreferencesMenuKey,	"Preferences",
 		// (2026-11-10) Opens the list of this plug-in's additions to scripting in the browser. "on the Web" so that nobody is

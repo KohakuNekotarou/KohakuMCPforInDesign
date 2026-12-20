@@ -1229,12 +1229,36 @@ bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, boo
 	return true;
 }
 
-std::string TablesHint(const DocIndex& idx)
+/** What a statement that named no such table or column is told. For a column: the columns of each table the statement names
+	(2026-12-20, a tryout: "no such column: point_size" answered with the tables' names, and the caller asked meta.columns
+	in a second call for what this knew). Else the tables. */
+std::string NamesHint(const DocIndex& idx, const std::string& sql, const std::string& why)
 {
+	if (why.find("no such column") != std::string::npos)
+	{
+		const std::string lower = Lower(sql);
+		const auto partOfAName = [](char c) { return ::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_'; };
+		std::string out;
+		for (size_t i = 0; i < idx.fTables.size(); ++i)
+		{
+			const SchemaTable& table = idx.fTables[i].fTable;
+			const std::string name = Lower(table.fName);
+			bool named = false;
+			for (size_t at = lower.find(name); at != std::string::npos && !named; at = lower.find(name, at + 1))
+				named = (at == 0 || !partOfAName(lower[at - 1])) && (at + name.size() >= lower.size() || !partOfAName(lower[at + name.size()]));
+			if (!named)
+				continue;
+			out += (out.empty() ? " - the columns of " : "; of ") + table.fName + ":";
+			for (size_t c = 0; c < table.fColumns.size(); ++c)
+				out += (c ? ", " : " ") + table.fColumns[c].fName;
+		}
+		if (!out.empty())
+			return out;
+	}
 	std::string out = " - the tables:";
 	for (size_t i = 0; i < idx.fTables.size(); ++i)
 		out += (i ? ", " : " ") + idx.fTables[i].fTable.fName;
-	return out + " (meta.tables and meta.columns list them, before.<table> is each as it was before its last read, meta.changes what changed)";
+	return out + " (meta.columns lists the columns of each)";
 }
 
 struct Depth
@@ -1309,7 +1333,7 @@ bool KIDMCPIndex::Query(IDocument* doc, const std::string& sql, const std::vecto
 	if (statement == nullptr)
 	{
 		if (why.find("no such table") != std::string::npos || why.find("no such column") != std::string::npos)
-			why += TablesHint(*idx);
+			why += NamesHint(*idx, sql, why);
 		return false;
 	}
 	InterfacePtr<IScript> script(doc, UseDefaultIID());

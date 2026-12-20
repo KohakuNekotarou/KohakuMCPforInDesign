@@ -69,7 +69,8 @@ namespace KIDMCPDefaultsSize
 	/** What ping says of the file as it is now, any thread (a Win32 file-attributes read of the path Remember kept): Note
 		when it warns - and, since 2026-11-24, one quiet line of its size when Note has nothing to warn of, with where the file
 		is either way: a person who knows the place can move the file away themselves (InDesign makes a new one). */
-	std::string Line();
+	std::string Line(bool brief = false, bool opening = false);	// brief: the size alone, and only when it has grown since the start;
+																	//  opening (a caller's first ping): a warning without the file's place (ToolPing)
 
 	/** The file's size now, any thread - app.kesDefaultsSize (2026-11-24). false: Remember found no place to look in. A
 		file that is not there (moved away in this run; InDesign writes it when it quits) is 0 bytes and true. */

@@ -22,6 +22,7 @@
 #include "ITextAttrBoolean.h"		// kTAMojiRubyBoss - a ruby per character or a group ruby
 #include "IScript.h"
 #include "IScriptRequestData.h"
+#include "IStoryList.h"			// OversetSetPartJs - every story of a document
 #include "ITableModel.h"
 #include "ITableModelList.h"		// a story's tables, a nested one too
 #include "ITableTextContainer.h"	// GetAnchorTextIndex - where a table stands
@@ -53,6 +54,7 @@
 #include "TablesID.h"				// kTableModelBoss - a cell is a thread of its table's model
 #include "TextChar.h"				// kTextChar_FootnoteMarker, kTextChar_EndnoteMarker
 #include "TextIterator.h"
+#include "IDThreading.h"			// OversetSetPartJs - main thread only
 #include "Utils.h"
 #include "WideString.h"
 
@@ -61,6 +63,7 @@
 #include "KIDMCPWordCount.h"			// IsInAFrame - a story with no frame list is refused (Answer)
 
 #include <algorithm>
+#include <cstdio>
 #include <set>
 #include <vector>
 
@@ -485,6 +488,110 @@ void KIDMCPMissingGlyphs::InSetText(ITextModel* model, std::vector<int32>& at, s
 	std::set<int32> missing;
 	ReadWax(model, &missing, nil, &fonts);
 	at.assign(missing.begin(), missing.end());
+}
+
+namespace
+{
+/** One code point as it stands in a JavaScript string between double quotes: ASCII as it is, the rest as escapes. */
+void AppendJsCodePoint(std::string& out, uint32 cp)
+{
+	char buf[16];
+	if (cp == '\\' || cp == '"')
+	{
+		out += '\\';
+		out += static_cast<char>(cp);
+		return;
+	}
+	if (cp >= 0x20 && cp < 0x7F)
+	{
+		out += static_cast<char>(cp);
+		return;
+	}
+	if (cp >= 0x10000 && cp <= 0x10FFFF)
+	{
+		const uint32 v = cp - 0x10000;
+		::snprintf(buf, sizeof(buf), "\\u%04X\\u%04X", 0xD800 + (v >> 10), 0xDC00 + (v & 0x3FF));
+	}
+	else
+		::snprintf(buf, sizeof(buf), "\\u%04X", (cp < 0xD800 || (cp > 0xDFFF && cp < 0x10000)) ? cp : 0xFFFD);
+	out += buf;
+}
+
+/** UTF-8 as a JavaScript string's inside. */
+std::string JsString(const std::string& utf8)
+{
+	std::string out;
+	size_t i = 0;
+	while (i < utf8.size())
+	{
+		const unsigned char lead = static_cast<unsigned char>(utf8[i]);
+		size_t extra = (lead < 0x80) ? 0 : (lead >= 0xF0) ? 3 : (lead >= 0xE0) ? 2 : (lead >= 0xC0) ? 1 : 0;
+		uint32 cp = (extra == 0) ? lead : (extra == 1) ? (lead & 0x1F) : (extra == 2) ? (lead & 0x0F) : (lead & 0x07);
+		if (i + extra >= utf8.size() + ((extra == 0) ? 1 : 0))
+			extra = 0;
+		for (size_t k = 1; k <= extra; ++k)
+			cp = (cp << 6) | (static_cast<unsigned char>(utf8[i + k]) & 0x3F);
+		AppendJsCodePoint(out, (lead >= 0x80 && extra == 0) ? 0xFFFD : cp);
+		i += extra + 1;
+	}
+	return out;
+}
+}	// anonymous namespace
+
+
+std::string KIDMCPMissingGlyphs::OversetSetPartJs(IDocument* doc)
+{
+	if (doc == nil || !IDThreading::IsMainThreadDomain())
+		return "{}";
+	InterfacePtr<IStoryList> stories(doc, UseDefaultIID());
+	Utils<ITextUtils> textUtils;
+	if (stories == nil || !textUtils.Exists())
+		return "{}";
+	PMString docName;
+	doc->GetName(docName);
+	docName.SetTranslatable(kFalse);
+	std::string js = "{doc: \"" + JsString(docName.GetUTF8String()) + "\", stories: {";
+	bool first = true;
+	const int32 count = stories->GetUserAccessibleStoryCount();
+	for (int32 i = 0; i < count; ++i)
+	{
+		const UIDRef ref = stories->GetNthUserAccessibleStoryUID(i);
+		InterfacePtr<ITextModel> model(ref, UseDefaultIID());
+		InterfacePtr<IFrameList> frames((model != nil) ? model->QueryFrameList() : nil);
+		if (frames == nil || frames->GetFrameCount() == 0)
+			continue;
+		InterfacePtr<IFrameListComposer> composer(frames, UseDefaultIID());
+		if (composer != nil)
+			composer->RecomposeThruLastFrame();
+		if (!textUtils->IsOverset(frames))
+			continue;
+		std::vector<int32> at;
+		std::vector<std::string> fonts;
+		InSetText(model, at, fonts);
+		std::string chars;
+		std::vector<uint32> met;
+		for (size_t k = 0; k < at.size(); ++k)
+		{
+			TextIterator it(model, at[k]);
+			const uint32 value = static_cast<uint32>((*it).GetValue());
+			if (std::find(met.begin(), met.end(), value) != met.end())
+				continue;
+			met.push_back(value);
+			if (met.size() <= 12)
+				AppendJsCodePoint(chars, (value < 0x20 || value == 0xFEFF) ? ' ' : value);
+		}
+		if (met.size() > 12)
+			chars += "...";
+		std::string named;
+		for (size_t f = 0; f < fonts.size() && f < 3; ++f)
+			named += (f > 0 ? ", " : "") + fonts[f];
+		if (fonts.size() > 3)
+			named += " and " + std::to_string(fonts.size() - 3) + " more";
+		js += std::string(first ? "" : ", ") + "\"" + std::to_string(ref.GetUID().Get()) + "\": [" + std::to_string(at.size()) + ", \""
+			  + chars + "\", \"" + JsString(named) + "\"]";
+		first = false;
+	}
+	return js + "}}";
 }
 
 // End, KIDMCPMissingGlyphs.cpp.

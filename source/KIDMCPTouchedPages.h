@@ -73,6 +73,10 @@ namespace KIDMCPTouchedPages
 		a rectangle named R reported both NOT EXPECTED and "nothing of that name touched" - expect knew labels, not names.) */
 	std::string NameOf(IDataBase* db, UID uid);
 
+	/** The page item a story's first frame stands in - its frame's spline, or the path its text runs on - or kInvalidUID (a
+		story in no frame, or what is no story). Main thread. */
+	UID HolderOf(IDataBase* db, UID story);
+
 	/** Who was watching what the script dirtied. Three states, not a bool: "nobody watched" and
 		"a person had armed the watch by hand" used to print the same sentence (2026-09-04). */
 	enum WatchState

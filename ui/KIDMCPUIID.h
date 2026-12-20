@@ -215,13 +215,10 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIStartTaskActionID, kKIDMCPUIPrefix + 6)
 //  (2026-11-06) - the door's own item keeps its state for the next start now (IKIDMCPHttpControl::SetListening).
 //  RETIRED, NOT FREE.
 
-/** Whether every change made through run_extendscript is compared afterwards.
-
-	A MENU AND NOT AN ARGUMENT, WHICH IS THE WHOLE DESIGN. See IKIDMCPVerifySwitch.h: an
-	argument would be reachable by the client, and a client that can switch its own checking off
-	will eventually do it to be quick. Here the person decides and sees the state as a tick.
-*/
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIVerifyEveryChangeActionID, kKIDMCPUIPrefix + 13)
+// kKIDMCPUIPrefix + 13 WAS kKIDMCPUIVerifyEveryChangeActionID (2026-09-04 to 2026-12-20): "Verify Every Change", a person's
+//  switch over whether a script's call was reported at all. A call always reports what it touched now, and every value is
+//  compared at the job's end (task_diff) - a test build alone can stop the report (KIDMCPDiag.h's no-call-report).
+//  RETIRED, NOT FREE.
 /** The Blue Pencil's tool-select shortcut, named by its ToolDef. No ActionDef: the toolbox
 	framework supplies a tool's own selection action (another plug-in's code works the same way). */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIPencilToolActionID, kKIDMCPUIPrefix + 14)
@@ -436,7 +433,28 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIImportHarmlessActionID,	kKIDMCPUIPrefix + 
 	(IKIDMCPCopySwitch.h). A person's - a script and the door's own press are refused, either way. */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUICopySwitchActionID,	kKIDMCPUIPrefix + 151)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUITakeBackJobActionID,	kKIDMCPUIPrefix + 152)	// (2026-12-19) History: Take Back the Job (N documents)...
-// next free ActionID: kKIDMCPUIPrefix + 153
+/** Task Start Copies to Keep (2026-12-19), a sub-menu of MCP Settings: how many copies a document's task starts keep - 1 to 10,
+	the tick on the number kept (IKIDMCPCopySwitch.h). TEN IDs IN A ROW: the number is the ID less the first, plus one. A
+	person's, as the switch above. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept1ActionID,	kKIDMCPUIPrefix + 153)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept2ActionID,	kKIDMCPUIPrefix + 154)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept3ActionID,	kKIDMCPUIPrefix + 155)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept4ActionID,	kKIDMCPUIPrefix + 156)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept5ActionID,	kKIDMCPUIPrefix + 157)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept6ActionID,	kKIDMCPUIPrefix + 158)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept7ActionID,	kKIDMCPUIPrefix + 159)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept8ActionID,	kKIDMCPUIPrefix + 160)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept9ActionID,	kKIDMCPUIPrefix + 161)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUICopiesKept10ActionID,	kKIDMCPUIPrefix + 162)
+/** Let the AI Keep Helper Scripts (2026-12-19), under MCP Settings: whether a script that came through the door may keep
+	Python functions as files in the person's Scripts Panel folder and use the ones kept (IKIDMCPHelperSwitch.h). A person's -
+	a script's invoke is refused, and the door's own press that would turn it on. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIHelperSwitchActionID,	kKIDMCPUIPrefix + 163)
+/** List Kept Helper Scripts... (2026-12-19), under MCP Settings: an alert with the helpers in use - when each was kept, by
+	which client, how often it ran - and where the files and their list are, a button away from Explorer. Anyone's: it turns
+	nothing. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIHelperListActionID,	kKIDMCPUIPrefix + 164)
+// next free ActionID: kKIDMCPUIPrefix + 165
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -489,33 +507,37 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUICommandLogMenuItemPosition	1.6	// (2026-11-08) the log of the job and everything else - with the task's items
 // (1.5 was Compare with another plug-in's slot, retired on 2026-10-12.)
 // (1.7, 1.75 and 1.8 were the Copy ... from Task Start items' slots, off the menu on 2026-11-06.)
-// THE MCP SETTINGS SUB-MENU (2026-11-10): the five switches gathered under one item of the column. FOUR ARE UNTICKED UNTIL
-//  A PERSON TICKS THEM; the last, Verify Every Change, is ticked from the first start (verifying is on unless a person turns
-//  it off - IKIDMCPVerifySwitch.h).
+// THE MCP SETTINGS SUB-MENU (2026-11-10): the switches gathered under one item of the column. EACH IS UNTICKED UNTIL A PERSON
+//  TICKS IT.
 #define kKIDMCPUISettingsMenuPosition		5.0
 // THE PREFERENCES SUB-MENU (2026-12-16): what is the plug-in's own and not the MCP side's - under MCP Settings, above the
 //  separator. Tell Me About New Versions stood under MCP Settings for its first evening; the person moved it here, it not being
 //  the MCP side's. Remember KIDMCP Dialogs came here from the column on 2026-12-18 (the person's word): it is the plug-in's
 //  own too - where its window opens.
 #define kKIDMCPUIPreferencesMenuPosition	6.0
-// Within it:
-#define kKIDMCPUIVersionNoticeMenuItemPosition	1.0	// (2026-12-16) Tell Me About New Versions
-#define kKIDMCPUIImportAlertMenuItemPosition	2.0	// (2026-12-18) Warn When IDML Reading Skips Things
-#define kKIDMCPUIImportHarmlessMenuItemPosition	2.1	// (2026-12-18) Warn Even About Harmless Skips - under the one it widens
-#define kKIDMCPUIRememberPlacesMenuItemPosition		3.0	// (2026-12-18) Remember KIDMCP Dialogs - on the column at 1.8 before
-// Within it (the numbers they had on the column):
+// Within it, IN THE ALPHABETICAL ORDER OF THE NAMES THE MENU SHOWS (2026-12-19) - a new item goes where its name puts it:
+#define kKIDMCPUIRememberPlacesMenuItemPosition		1.0	// (2026-12-18) Remember KIDMCP Dialogs - on the column at 1.8 before
+#define kKIDMCPUIVersionNoticeMenuItemPosition	2.0	// (2026-12-16) Tell Me About New Versions
+// THE TWO Warn... ARE A PAIR, NOT PLACED BY NAME BETWEEN THEMSELVES: the second widens the first, so it stands under it.
+#define kKIDMCPUIImportAlertMenuItemPosition	3.0	// (2026-12-18) Warn When IDML Reading Skips Things
+#define kKIDMCPUIImportHarmlessMenuItemPosition	3.1	// (2026-12-18) Warn Even About Harmless Skips - under the one it widens
+// Within MCP Settings:
+// MCP HTTP SERVER STANDS FIRST - the one item that is not placed by its name: the door is what the menu is for.
 #define kKIDMCPUIHttpServerMenuItemPosition	2.0
 // (2.5 was Open MCP HTTP Server at Startup's slot, off the menu on 2026-11-06 - the door's item keeps its state.)
-#define kKIDMCPUIInputSwitchMenuItemPosition	3.0	// after the door: it is the rarer switch
-// AFTER THE DOOR, IN THE ALPHABETICAL ORDER OF THE NAMES THE MENU SHOWS (2026-11-10): Allow..., Print..., Save..., Verify...
+// AFTER THE DOOR, IN THE ALPHABETICAL ORDER OF THE NAMES THE MENU SHOWS: Allow..., Let..., Print..., Save..., Task Start...
 //  A new item goes where its name puts it.
+#define kKIDMCPUIInputSwitchMenuItemPosition	3.0	// Allow Keyboard and Mouse Input
+#define kKIDMCPUIHelperSwitchMenuItemPosition	3.2	// (2026-12-19) Let the AI Keep Helper Scripts - by name, after Allow Keyboard and Mouse Input
+#define kKIDMCPUIHelperListMenuItemPosition	3.3	// (2026-12-19) List Kept Helper Scripts... - by name, after Let the AI Keep Helper Scripts
 #define kKIDMCPUIPrintPencilMenuItemPosition	3.5	// (2026-11-10) the marks into print and PDF - the one of the six that is not kept
 #define kKIDMCPUICopySwitchMenuItemPosition	3.6	// (2026-12-18) a copy of each document at each task start - by name, before Save Debug Info
 #define kKIDMCPUIFileSwitchMenuItemPosition	3.7	// (2026-11-07) files of this plug-in's own on the PC
+#define kKIDMCPUICopiesKeptMenuPosition		3.8	// (2026-12-19) Task Start Copies to Keep, a sub-menu - last by name; its ten items stand at 1 to 10
 // (1.8 on the column was Remember KIDMCP Dialogs' from 2026-11-18 to 2026-12-18 - under Preferences since, above; 1.7 was the
 //  Last Action sub-menu's, 2026-11-17 to 2026-12-13.)
-#define kKIDMCPUIVerifyEveryChangeMenuItemPosition	4.0	// last: the one switch a person should almost never need to touch
-// Position 4.0 was the Diff Method sub-menu (retired 2026-09-02, see the ActionIDs above).
+// Position 4.0 was the Diff Method sub-menu (retired 2026-09-02, see the ActionIDs above), then Verify Every Change's
+//  (2026-09-04 to 2026-12-20).
 // (2026-11-10) Last, under ExtendScript Samples (10.0, below): the two items about scripting stand together under the separator.
 #define kKIDMCPUIScriptReferenceMenuItemPosition	10.5
 #define kKIDMCPUIPythonGuideMenuItemPosition		10.6	// (2026-11-16) and the page on Python, under it
@@ -654,6 +676,22 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUIInputSwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIInputSwitchMenuKey"
 #define kKIDMCPUIFileSwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIFileSwitchMenuKey"
 #define kKIDMCPUICopySwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUICopySwitchMenuKey"	// (2026-12-18) the key check: no other key
+#define kKIDMCPUIHelperSwitchMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIHelperSwitchMenuKey"	// (2026-12-19) the key check: no other key
+#define kKIDMCPUIHelperListMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIHelperListMenuKey"	// (2026-12-19) the key check: no other key
+// (2026-12-19) "Task Start Copies to Keep" - a sub-menu of MCP Settings (A PATH COMPONENT, built translated in KIDMCPUIMenuBar.cpp)
+//  and its items "1" to "10". The key check: no other key for any of the eleven (kKIDMCPUICopiesKeptMenuKey would have
+//  shared kKIDMCPUISampleInksMenuKey's length and character sum).
+#define kKIDMCPUICopiesToKeepMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesToKeepMenuKey"
+#define kKIDMCPUICopiesKept1MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept1MenuKey"
+#define kKIDMCPUICopiesKept2MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept2MenuKey"
+#define kKIDMCPUICopiesKept3MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept3MenuKey"
+#define kKIDMCPUICopiesKept4MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept4MenuKey"
+#define kKIDMCPUICopiesKept5MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept5MenuKey"
+#define kKIDMCPUICopiesKept6MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept6MenuKey"
+#define kKIDMCPUICopiesKept7MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept7MenuKey"
+#define kKIDMCPUICopiesKept8MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept8MenuKey"
+#define kKIDMCPUICopiesKept9MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept9MenuKey"
+#define kKIDMCPUICopiesKept10MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept10MenuKey"
 // (2026-11-24) The door's first alert: the button that copies the line registering an MCP client (KIDMCPDoorPass.h). Its length
 //  and character sum are no other own key's (the key check).
 #define kKIDMCPUICopyConnectLineKey		kKIDMCPUIStringPrefix "kKIDMCPUICopyConnectLineKey"
@@ -667,7 +705,6 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUITakeBackButtonKey		kKIDMCPUIStringPrefix "kKIDMCPUITakeBackButtonKey"
 // (2026-11-10) "Print Blue Pencil Marks" - its length and character sum are no other own key's (the key check).
 #define kKIDMCPUIPrintPencilMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIPrintPencilMenuKey"
-#define kKIDMCPUIVerifyEveryChangeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVerifyEveryChangeMenuKey"
 // (2026-12-16) Tell Me About New Versions, and the new version's item (its name as Edit > Keyboard Shortcuts lists it; the menu
 //  shows the version, set at run time). Their lengths and character sums are no other own key's (the key check).
 #define kKIDMCPUIVersionNoticeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIVersionNoticeMenuKey"

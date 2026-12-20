@@ -140,6 +140,24 @@ namespace KIDMCPPythonLang
 		bool	fSet;
 	};
 
+	// WHAT A SCRIPT LEFT app.scriptPreferences.measurementUnit AT (2026-12-20; a report of 2026-12-18: a script set CICEROS,
+	//  failed, and the next call's numbers were ciceros with no word of it). Read in front of the script, and after it - after
+	//  ScriptUnits put its own back. A script that FAILED or was a TRIAL: put back as it stood (what such a call did to the
+	//  documents is taken back too), and said. One that ran: left as the script set it - a session that sets its unit once
+	//  and works in it is not broken - and said, once, in the call that changed it. The main thread only.
+	class ScriptUnitsWatch
+	{
+	public:
+		ScriptUnitsWatch();
+		ScriptUnitsWatch(const ScriptUnitsWatch&) = delete;
+		ScriptUnitsWatch& operator=(const ScriptUnitsWatch&) = delete;
+		/** @param kept IN the script ran and its work stays. @return "" when the unit stands as it stood, else the line. */
+		std::string Note(bool kept);
+	private:
+		ClassID	fBefore;
+		bool	fRead;
+	};
+
 	// Asks the running Python script to stop (any thread); a second request insists - KIDMCPPython::RequestStop.
 	void RequestStop();
 

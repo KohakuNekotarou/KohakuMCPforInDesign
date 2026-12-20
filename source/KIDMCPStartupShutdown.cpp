@@ -2,14 +2,9 @@
 //
 //  Kohaku MCP for Adobe InDesign (model half): startup and shutdown.
 //
-//  Everything that has to be standing before anybody asks starts here, and everything that must
-//  not outlive this DLL stops here (the two lists are on Startup and Shutdown below).
-//
-//  THE LISTENER STARTS HERE RATHER THAN WHEN A SCRIPT ASKS FOR IT. The pipe's whole value is
-//  being reachable while the main thread is stuck behind a modal - and by the time that has
-//  happened, no script can run to send "start". A listener that has to be armed in advance is a
-//  listener that will one day not have been (2026-08-25). app.kmcpPipe = "stop"
-//  remains, so it can still be turned off.
+//  Everything of the scripting side that has to be standing before anybody asks starts here, and everything of it that
+//  must not outlive this DLL stops here. What is built on top of the scripting side starts and stops at the moments
+//  told from here (KIDMCPLifecycle.h; the MCP side's are in KIDMCPMcpLifecycle.cpp).
 //
 //  ***** THE THREADING DECLARATION IS IN KIDMCP.fr, NOT HERE. ***** A startup/shutdown boss in a
 //  model plug-in is called on the startup and shutdown of every background thread as well, so a
@@ -27,10 +22,10 @@
 
 // General includes:
 #include "CPMUnknown.h"
-#include "PMString.h"			// the "start" command Run takes
 
 // Project includes:
 #include "KIDMCPID.h"
+#include "KIDMCPLifecycle.h"		// the moments below, told to what is built on top
 #include "KIDMCPCmdWatch.h"
 #include "KIDMCPClickEvents.h"			// Shutdown - the click events' timer (2026-12-11)
 #include "KIDMCPRecentActions.h"		// Shutdown - the recent actions' event timer (2026-12-13)
@@ -54,20 +49,8 @@ public:
 	KIDMCPStartupShutdown(IPMUnknown* boss) : CPMUnknown<IStartupShutdownService>(boss) {}
 	virtual ~KIDMCPStartupShutdown() {}
 
-	/** Starts what has to be standing before anybody asks. In the MCP edition: the file gate, the crash
-	    marker and the crash watch, the thread crossing and the named-pipe listener - and, when this
-	    machine has asked for them, the HTTP door and the input switch. In both editions: the command
-	    watcher's guard, the Defaults' size and the purge watch.
-
-	    THE HTTP DOOR OPENS HERE ONLY WHEN THIS MACHINE'S SETTINGS FILE ASKS FOR IT. The default is
-	    OFF: leaving a port open on every machine that installs this plug-in needs a better reason
-	    than convenience. What the file records is narrower than that - "the person at THIS machine
-	    has ticked the menu item". A missing file, an unreadable one, or one that does not name the
-	    setting all mean NO (KIDMCPSettings.h): the safe direction is the door staying shut.
-
-	    KIDMCPCrashMark GOES FIRST, and the order is the design. It reads what the previous run
-	    left behind before anything else in this plug-in can be the reason a new marker is written,
-	    so what it reports is always about the process that is gone rather than this one.
+	/** Starts what has to be standing before anybody asks: the command watcher's guard, the import problems' handler,
+	    the Defaults' size and the purge watch - with the two moments of KIDMCPLifecycle told before and after.
 
 	    KIDMCPCmdWatch::Install() PUTS AN INTERCEPTOR ON THE PATH OF EVERY COMMAND, FOR THE
 	    WHOLE SESSION, and that is deliberate rather than an oversight - see rule 3 in
@@ -80,6 +63,7 @@ public:
 	    other command's fate is the same as if this plug-in were absent. */
 	virtual void Startup()
 	{
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kBeforeStart);
 		KIDMCPCmdWatch::Install();
 		// (2026-12-17) What InDesign skipped reading an IDML or a snippet - its reader's error handler installed, after the one
 		//  there (KIDMCPImportProblems). Both editions.
@@ -90,27 +74,20 @@ public:
 		// (2026-10-17) Counting from the start: a purge before anybody connects trims histories a later reading meets - and
 		//  one in the middle of app.kesTrial trims the undo history the trial compares (KIDMCPTrial), in both editions.
 		KIDMCPPurgeWatch::Startup();
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kAfterStart);
 	}
 
-	/** Stops BOTH listeners and WAITS for their threads to finish, then lets every instrument go.
-	    Waiting is the point: a thread of ours still inside this DLL's code when the DLL unloads is a
-	    crash whose visible symptom turns up much later, as a .pln that cannot be overwritten.
+	/** Lets everything of the scripting side go, telling the moments of KIDMCPLifecycle between - each line's note says
+	    what it must come after.
 
-	    KIDMCPHttp::Stop() is called unconditionally even though the HTTP door is normally shut. It
-	    is written to be safe when nothing is listening, and "only stop it if we started it" is
-	    the shape of bug this whole arrangement exists to avoid.
-
-	    KIDMCPVerify::Clear() lets go of what verify holds between calls, so that its buffers do not
-	    outlive the document. The task start's clone (or, in a build without it, the private scrap)
-	    is let go below (KIDMCPTaskSource::Drop - a clone is deleted only while its document still
-	    answers; the scrap's Cleanup removes the scrap's file).
-
-	    THE CRASH WATCH AND THE MARKER GO LAST, the mirror of Startup: a fault anywhere above is
-	    still recorded, and the marker that says "this run ended cleanly" is removed only once
-	    everything else has stopped. */
+	    The task start's clone (or, in a build without it, the private scrap) is let go near the end
+	    (KIDMCPTaskSource::DropAll - a clone is deleted only while its document still answers; the scrap's Cleanup
+	    removes the scrap's file). */
 	virtual void Shutdown()
 	{
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kStopBegins);
 		KIDMCPPythonLang::Shutdown();	// Python, when a script started it (2026-11-13) - after the door, so no script can start: atexit functions, files left open
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kAfterPython);	// the MCP side's values tool lets go here, the task starts' values with it
 		KIDMCPIndex::Shutdown();		// the document indexes' databases (2026-11-17) - after the door, so no statement can come
 		KIDMCPImportProblems::Shutdown();	// the INX error handler's creator - a function of this DLL's - taken out (2026-12-17)
 		KIDMCPCmdWatch::Shutdown();
@@ -118,11 +95,14 @@ public:
 		KIDMCPCommandEvents::Shutdown();	// the command event's timer (2026-11-09) - it holds a function of this DLL's
 		KIDMCPClickEvents::Shutdown();		// the click events' timer (2026-12-11) - the same
 		KIDMCPRecentActions::Shutdown();	// the recent actions' event timer (2026-12-13) - the same
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kAfterCommandWatch);
 		KIDMCPPurgeWatch::Shutdown();	// before this DLL goes: InDesign's next purge would call into it
 		KIDMCPClipboard::Shutdown();	// a kept clipboard (2026-10-28) - its bytes are this DLL's
 		KIDMCPTextFoci::Shutdown();		// text_focus's marks (2026-10-28) - a focus of this DLL's class must not outlive it
 		KIDMCPKeep::Shutdown();			// keep's stores (2026-10-28) - their controllers are this DLL's class
 		KIDMCPImageExport::Shutdown();	// a recording left going, and the file the last one wrote (2026-11-13) - fresh values
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kAfterStores);
+		KIDMCPLifecycle::Tell(KIDMCPLifecycle::kLast);
 	}
 };
 

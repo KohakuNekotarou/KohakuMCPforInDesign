@@ -80,6 +80,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSqlite.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexSchema.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexNotes.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSay.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndex.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPKeep.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPTextFoci.cpp" />
@@ -95,6 +96,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPdfRead.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPWriteSafely.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPPdfDom.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLifecycle.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCmdNames.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClassNames.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLogReader.cpp" />
@@ -159,6 +161,7 @@
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPItemSize.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLineViolations.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAki.cpp" />
+    <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPGlyphRuns.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLabels.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPItemFacts.cpp" />
     <ClCompile Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStyleUse.cpp" />
@@ -201,6 +204,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSqlite.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexSchema.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndexNotes.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPSay.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPIndex.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPScriptStop.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPKeep.h" />
@@ -312,6 +316,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPItemSize.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLineViolations.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPAki.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPGlyphRuns.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLabels.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPItemFacts.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPStyleUse.h" />
@@ -328,6 +333,7 @@
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClickEvents.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\IKIDMCPClickControl.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPOverrides.h" />
+    <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPLifecycle.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPDiag.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPCmdNames.h" />
     <ClInclude Include="..\..\..\source\sdksamples\KIDMCP\source\KIDMCPClassNames.h" />

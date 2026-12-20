@@ -89,15 +89,24 @@ ErrorCode KIDMCPOverrides::Get(IScriptRequestData* data, IScript* script, std::s
 	//  only): every text model ends in a paragraph mark nobody typed, which the DOM never shows, and the last run of each strand runs
 	//  on into it - a text object made of a range that holds it reads no property, and the run went with it. A story's range, and
 	//  a text's that reaches the end, stop before it.
+	// EVERY THREAD'S END (2026-12-19, a story with a table read whole gave texts that were "no longer there"): a cell's and a
+	//  footnote's text stand after the body in the model, each ending in such a mark, and the body's is then not the model's last.
+	//  A run stops before the mark of the thread it is in, and the next begins after it.
 	to = std::min<int32>(to, total - 1);
 	ScriptListData list;
 	// Run by run: where either strand's run ends, the next begins.
 	for (TextIndex at = from; at < to;)
 	{
+		const TextIndex threadEnd = KIDMCPScriptText::ThreadTextEnd(model, at);
+		if (at >= threadEnd)
+		{
+			++at;
+			continue;
+		}
 		std::vector<ClassID> classes;
 		const int32 characterRun = OverridesAt(model, kCharAttrStrandBoss, at, classes);
 		const int32 paragraphRun = OverridesAt(model, kParaAttrStrandBoss, at, classes);
-		int32 step = to - at;
+		int32 step = std::min<int32>(to, threadEnd) - at;
 		if (characterRun > 0)
 			step = std::min(step, characterRun);
 		if (paragraphRun > 0)

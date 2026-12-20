@@ -107,10 +107,11 @@ bool				gHaveLast = false;
 uint32				gSeq = 0;
 
 /** app.kesCheckFile's own reading - main thread only: while it is > 0 a session that ends on the main thread is the check's,
-	not the person's, and goes to gCheckLines. */
-int32						gCheckDepth = 0;
-std::vector<std::string>*	gCheckLines = nil;
-bool						gCheckHarmless = false;	///< app.kesCheckFile(file, true): the harmless lines too
+	not the person's, and is gathered into gCheckSession: one reading of a file is more than one session (an IDML opened: one
+	that says InDesign's own four retired margins alone, then the package's - measured 2026-12-19), and the check answers them
+	as one list, each line once. */
+int32		gCheckDepth = 0;
+Session*	gCheckSession = nil;
 
 /** The creator found installed before ours - every handler of ours makes one of it and passes each call on. */
 IINXManager::CreateINXErrorHandler	gPrevious = nil;
@@ -130,9 +131,31 @@ std::string ElementName(const ScriptID& id)
 	return name.empty() ? std::string("an element") : name;
 }
 
+/** Words on one line: the XML parser's are several ("No element found.", an empty line, "Line: 56, Column: 3"), and a line
+	of the answer is one line. */
+std::string OneLine(const std::string& words)
+{
+	std::string out;
+	bool gap = false;
+	for (size_t i = 0; i < words.size(); ++i)
+	{
+		const char c = words[i];
+		if (c == '\r' || c == '\n' || c == '\t' || c == ' ')
+		{
+			gap = !out.empty();
+			continue;
+		}
+		if (gap)
+			out += ' ';
+		gap = false;
+		out += c;
+	}
+	return out;
+}
+
 std::string ErrorText(ErrorCode code, const PMString& said)
 {
-	std::string text = said.GetUTF8String();
+	std::string text = OneLine(said.GetUTF8String());
 	if (!text.empty())
 		return text + " (InDesign error " + std::to_string(code) + ")";
 	return "InDesign error " + std::to_string(code);
@@ -284,6 +307,24 @@ void Said(const Session& s, bool harmlessToo, std::vector<std::string>& lines)
 		lines.push_back("and " + std::to_string(s.fHarmlessLeftOut) + " more harmless lines");
 }
 
+/** One session's lines taken into another's, the same line once with its times added - a check's sessions made one. */
+void TakeIn(std::vector<Line>& all, size_t& leftOut, const std::vector<Line>& more, size_t moreLeftOut)
+{
+	leftOut += moreLeftOut;
+	for (size_t i = 0; i < more.size(); ++i)
+	{
+		size_t at = 0;
+		while (at < all.size() && all[at].fText != more[i].fText)
+			++at;
+		if (at < all.size())
+			all[at].fTimes += more[i].fTimes;
+		else if (all.size() < kLinesKept)
+			all.push_back(more[i]);
+		else
+			++leftOut;
+	}
+}
+
 std::string WhatSaid(const Session& s)
 {
 	if (!s.fWhat.empty())
@@ -422,14 +463,15 @@ void BookAlertFor(const Session& s)
 	BookAlert(0);
 }
 
-/** A session ended: the check's lines (main thread, during app.kesCheckFile), else kept, and a warning booked when one is wanted
+/** A session ended: the check's (main thread, during app.kesCheckFile - gathered with the check's others), else kept, and a warning booked when one is wanted
 	(AlertWanted - asked before the session is kept, so the answer's line can say it). */
 void Ended(Session& s)
 {
 	const bool mainThread = IDThreading::IsMainThreadDomain();
-	if (mainThread && gCheckDepth > 0 && gCheckLines != nil)
+	if (mainThread && gCheckDepth > 0 && gCheckSession != nil)
 	{
-		Said(s, gCheckHarmless, *gCheckLines);
+		TakeIn(gCheckSession->fLines, gCheckSession->fLeftOut, s.fLines, s.fLeftOut);
+		TakeIn(gCheckSession->fHarmless, gCheckSession->fHarmlessLeftOut, s.fHarmless, s.fHarmlessLeftOut);
 		return;
 	}
 	if (mainThread && (!s.fLines.empty() || !s.fHarmless.empty()))
@@ -689,22 +731,35 @@ IINXManager* QueryManager()
 class CheckScope
 {
 public:
-	CheckScope(std::vector<std::string>& lines, bool harmlessToo) : fWas(gCheckLines), fWasHarmless(gCheckHarmless)
+	explicit CheckScope(Session& all) : fWas(gCheckSession)
 	{
 		++gCheckDepth;
-		gCheckLines = &lines;
-		gCheckHarmless = harmlessToo;
+		gCheckSession = &all;
 	}
 	~CheckScope()
 	{
 		--gCheckDepth;
-		gCheckLines = fWas;
-		gCheckHarmless = fWasHarmless;
+		gCheckSession = fWas;
 	}
 private:
-	std::vector<std::string>* fWas;
-	bool fWasHarmless;
+	Session* fWas;
 };
+
+/** Why a file was not read at all, after "could not read it": InDesign's own words for the error where it has words that
+	stand alone (none with a "^1" left to fill), and only when the reader itself said nothing - its own line says more. */
+std::string WhyNotRead(ErrorCode code)
+{
+	std::string words;
+	if (code != kSuccess && code != kFailure && (gCheckSession == nil || gCheckSession->fLines.empty()))
+	{
+		words = OneLine(ErrorUtils::PMGetErrorString(code).GetUTF8String());
+		if (words.find('^') != std::string::npos)
+			words.clear();
+	}
+	if (words.empty() && (gCheckSession == nil || gCheckSession->fLines.empty()))
+		words = "InDesign gave no reason: it may be no such file at all (an IDML is a zip package, a snippet XML)";
+	return (words.empty() ? std::string() : " - " + words) + " (InDesign error " + std::to_string(code) + ")";
+}
 
 /** File > Open Recent left as it was: a file the open put on it taken off, and room made first when the list is full - a full
 	list drops its oldest without a word. */
@@ -783,8 +838,7 @@ void ReadByOpening(const IDFile& file, std::vector<std::string>& lines)
 	const ErrorCode global = ErrorUtils::PMGetGlobalErrorCode();
 	ErrorUtils::PMSetGlobalErrorCode(kSuccess);
 	if (opened != kSuccess || doc == UIDRef::gNull)
-		lines.insert(lines.begin(), "not opened: InDesign could not read it (InDesign error "
-					 + std::to_string(opened != kSuccess ? opened : global) + ")");
+		lines.insert(lines.begin(), "not opened: InDesign could not read it" + WhyNotRead(opened != kSuccess ? opened : global));
 	CloseQuietly(doc);
 }
 
@@ -831,8 +885,7 @@ void ImportInto(const UIDRef& doc, const IDFile& file, std::vector<std::string>&
 	ErrorUtils::PMSetGlobalErrorCode(kSuccess);
 	stream->Close();
 	if (read != kSuccess)
-		lines.insert(lines.begin(), "not placed: InDesign could not read it (InDesign error "
-					 + std::to_string(global != kSuccess ? global : read) + ")");
+		lines.insert(lines.begin(), "not placed: InDesign could not read it" + WhyNotRead(global != kSuccess ? global : read));
 }
 
 /** A snippet read into a document of its own, made for it and closed unsaved. */
@@ -1052,13 +1105,19 @@ ErrorCode KIDMCPImportProblems::Check(IScriptRequestData* data, IScript* script,
 		return kInvalidParameterError;
 	}
 
+	// The reading's sessions gathered into one; "not opened" / "not placed" first, then the problems, then - asked for - the
+	// harmless lines.
 	std::vector<std::string> lines;
 	{
-		CheckScope scope(lines, harmlessToo == kTrue);
-		if (open)
-			ReadByOpening(file, lines);
-		else
-			ReadSnippet(file, lines);
+		Session all;
+		{
+			CheckScope scope(all);
+			if (open)
+				ReadByOpening(file, lines);
+			else
+				ReadSnippet(file, lines);
+		}
+		Said(all, harmlessToo == kTrue, lines);
 	}
 	data->AppendReturnData(script, ScriptID(e_KIDMCPCheckFile), Words(lines));
 	return kSuccess;

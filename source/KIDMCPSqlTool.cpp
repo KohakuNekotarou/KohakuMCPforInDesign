@@ -9,6 +9,7 @@
 #include "VCPlugInHeaders.h"
 
 #include "KIDMCPSqlTool.h"
+#include "KIDMCPSay.h"
 #include "KIDMCPIndex.h"
 
 // Interface includes:
@@ -258,8 +259,23 @@ bool KIDMCPSqlTool::Run(const Request& r, std::string& out)
 	out += std::to_string(answer.fTotal) + " row(s) from " + whose;
 	if (answer.fTotal > answer.fRows.size())
 		out += " - the first " + std::to_string(answer.fRows.size()) + " shown (max_rows" + (wanted > kMostRows ? ", at most " + std::to_string(kMostRows) : std::string()) + ")";
+	// (2026-12-20, the audit of the answers) How each table was read - "items: read for the first time - 5 row(s) in 25 ms, 12
+	//  cell(s) checked against the DOM", "as read 3 s ago" - stood over every statement. A caller hears the routine of it once;
+	//  what is no routine is said each time: a read that disagreed with the DOM, check_tamper's, one that took two seconds.
 	for (size_t i = 0; i < answer.fReads.size(); ++i)
-		out += "\n" + answer.fReads[i];
+	{
+		const std::string& read = answer.fReads[i];
+		bool slow = false;
+		const size_t ms = read.rfind(" ms");
+		if (ms != std::string::npos)
+		{
+			const size_t in = read.rfind(" in ", ms);
+			slow = (in != std::string::npos && std::strtoul(read.c_str() + in + 4, nullptr, 10) >= 2000);
+		}
+		const bool routine = !slow && read.find("disagreed") == std::string::npos && read.find("DISAGREES") == std::string::npos
+			&& read.find("check_tamper") == std::string::npos && read.find("(!)") == std::string::npos;
+		out += routine ? KIDMCPSay::OnceAs("sql-table-read", "\n" + read) : "\n" + read;
+	}
 	std::string header;
 	for (size_t c = 0; c < answer.fColumns.size(); ++c)
 		header += (c ? " | " : "") + answer.fColumns[c];

@@ -56,7 +56,10 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
 - **A script that comes through the door is kept inside InDesign, as far as this plug-in can** (what it
   does not stop is said below). There is no switch for this:
   - Python (`run_python`) is refused the network, starting or ending another program, a DLL that
-    is neither InDesign's nor Python's own, and writing the registry (`PermissionError`).
+    is neither InDesign's nor Python's own, writing the registry, and writing a file into a folder
+    Windows or InDesign runs at startup or into InDesign's or Python's own folders (`PermissionError`).
+  - Variables an AI client sets for its own session (names beginning `CLAUDE`) are taken out of
+    InDesign's environment as it starts: no script reads them.
   - The clipboard's text (`app.kesClipboardText`) is read only when InDesign, or this plug-in, put
     it there - not what you copied in another program. Nor is that text pasted: `app.paste()` and its
     kin, Find/Change's `^c` and `~c` and the Paste menu paste none of it (the answer says so). A
@@ -107,8 +110,8 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   saved has none. A folder that is synced (OneDrive,
   Dropbox ...) uploads each copy again; the copy is not a backup of its own - keep one.
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
-  files wherever you can - a file put where Windows or InDesign runs things at startup runs later,
-  outside all of this; a path that names another machine (`\\server\share`) reaches it over the
+  files wherever you can - Python's writes where Windows or InDesign runs things at startup are
+  refused (above), but a file a script in another language puts there runs later, outside all of this; a path that names another machine (`\\server\share`) reaches it over the
   network, and a named pipe the program that made it; ExtendScript keeps ways out that are
   InDesign's own and cannot be closed from a plug-in (`ExternalObject` loads a DLL, `BridgeTalk`
   talks to other Adobe applications, and what is turned off above a script set on it can turn back
@@ -218,10 +221,10 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 419 of the 470 ScriptIDs in 0.3.12 (December 2026); 44 - 41 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 419 of the 474 ScriptIDs in 0.3.14 (December 2026); 48 - 45 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku MCP for Adobe InDesign** 0.3.12 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku MCP for Adobe InDesign** 0.3.14 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 

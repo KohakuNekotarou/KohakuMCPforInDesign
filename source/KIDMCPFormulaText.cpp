@@ -1221,8 +1221,14 @@ ErrorCode KIDMCPFormulaText::Ink(const ScriptID& propID, IScriptRequestData* dat
 				ink[n] = seen.fCover;
 		}
 	}
-	for (int32 i = 0; i < count; ++i)
+	// One number for each character A SCRIPT COUNTS (2026-12-19, as kesAki): a table's rows after the first each stand in the
+	// text as one more character the DOM's characters do not show - with those in, every number after a table stood
+	// (rows - 1) off the character it is of.
+	TextIterator character(model, first);
+	for (int32 i = 0; i < count; ++i, ++character)
 	{
+		if ((*character).GetValue() == static_cast<uint32>(kTextChar_TableContinued))
+			continue;
 		ScriptData one;
 		one.SetPMReal(PMReal(std::floor(ink[static_cast<size_t>(i)] * 1.0e4 + 0.5) / 1.0e4));
 		all.push_back(one);

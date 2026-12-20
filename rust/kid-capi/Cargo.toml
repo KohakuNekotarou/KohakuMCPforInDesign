@@ -22,3 +22,5 @@ kid-plugcfg = { path = "../kid-plugcfg" }
 kid-spatial = { path = "../kid-spatial" }
 kid-xpath = { path = "../kid-xpath" }
 kid-aki = { path = "../kid-aki" }
+kid-glyphs = { path = "../kid-glyphs" }
+kid-answer = { path = "../kid-answer" }

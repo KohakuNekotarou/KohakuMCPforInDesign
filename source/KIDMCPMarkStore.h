@@ -181,17 +181,42 @@ namespace KIDMCPMark
 			notice say whose hand it was, so a test stroke is never read as the person's request. */
 		bool16					fByClient;
 
+		// ---- the undo step it shows (2026-12-20 - a tryout: a mark of a change still said "Changed: a -> b" after Undo) ----
+		/** A client's mark on what one of this server's calls changed follows that call's undo step (NoteCallChanged): the step's
+			place in the document's undo history counted from the oldest held (1 = the oldest), and its name as the history gives
+			it. 0 = it follows none - a mark on something no call changed, the person's, a script's. */
+		int32					fStepPos;
+		std::string				fStepName;
+		/** That step is on the redo side - Edit > Undo took it back: the mark is not drawn until a Redo brings the step back, and
+			for good when a new step threw the redo side away (fStepGone). Listed all the same, so it can be cleared. */
+		bool16					fStepUndone;
+		bool16					fStepGone;
+
 		Mark() : fNumber(0), fStyle(kWash), fOpacity(35), fAuthor(),
 				 fHasLabelAt(kFalse), fLabelSpread(kInvalidUID), fLabelPlace(kLabelAtTarget), fLabelNoArrow(kFalse), fDone(kFalse), fSeq(0),
 				 fNoBadge(kFalse),
-				 fCaptionSpread(kInvalidUID), fFadeAt(0), fPrint(kFalse), fByClient(kFalse) {}
+				 fCaptionSpread(kInvalidUID), fFadeAt(0), fPrint(kFalse), fByClient(kFalse),
+				 fStepPos(0), fStepUndone(kFalse), fStepGone(kFalse) {}
 	};
 
 	// ---- writers (main thread) ----------------------------------------------------------------
 
-	/** Adds a mark, assigns its number, repaints the document. @return the number, 0 when db is nil. */
+	/** Adds a mark, assigns its number, repaints the document. A client's mark on an object or a story one of this server's
+		calls changed follows that call's undo step (fStepPos). @return the number, 0 when db is nil. */
 	int32 Add(IDataBase* db, const Mark& mark);
 
+	/** (2026-12-20) What one call of this server changed in a document - the UIDs of the objects and stories its answer names
+		as touched or made - kept with the undo step the call left on top of the document's history (named "KMCP..."), so that
+		a client's mark added on one of them later follows that step (Add). Main thread, once the call's step has ended. */
+	void NoteCallChanged(IDataBase* db, const std::vector<UID>& changed);
+
+	/** (2026-12-20) An operation of the undo history ended (KIDMCPCommandEvents' history observer, main thread): a mark that
+		follows a step is hidden while the step is undone, drawn again when a Redo brings it back, and hidden for good when a
+		new step threw it away. Reads nothing while no document has a call's step kept. */
+	void HistoryMoved(bool redoTold = false);	// redoTold: the history's +36 (a redo - told once however many steps)
+
+	/** The name of the undo step mark `number` follows; "" for none (mark add says it). */
+	std::string StepOf(IDataBase* db, int32 number);
 	/** Adds more places to an existing mark: only fSpans/fItems/fRects of `more` are taken.
 		@return false with `why` when the number names nothing in this document. */
 	bool AddToGroup(IDataBase* db, int32 number, const Mark& more, std::string& why);

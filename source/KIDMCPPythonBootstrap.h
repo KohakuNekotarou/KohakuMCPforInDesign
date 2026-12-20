@@ -384,6 +384,12 @@ def _as_text(result):
     # (ExtendScript's String()), for a caller that compares the value as text.
     if isinstance(result, str):
         return result
+    # (2026-12-20) What ExtendScript's String() has no shape for stays Python's: a dict read "[object dict]", and a list of
+    # tuples came out as one run of commas - a tryout's caller could not tell the rows apart, and sent each script twice.
+    if isinstance(result, (dict, set, frozenset)):
+        return repr(result)
+    if isinstance(result, (list, tuple)) and any(isinstance(item, (list, tuple, dict, set, frozenset)) for item in result):
+        return repr(result)
     host = _modules.get('indesign')
     if host is not None and hasattr(host, 'es_str'):
         return host.es_str(result)

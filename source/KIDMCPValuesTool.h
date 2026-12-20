@@ -7,11 +7,13 @@
 //  THE TOOL (a checker of every property's change): take, do anything - a script, invoke_action, click_widget, a person's hand - then diff. The answer after a script says what its
 //   commands named; this says what differs, by reading everything twice, so it does not depend on anything having been named. Also: compare (two objects, or two documents), find (who holds this value),
 //   outliers (what does not match the others of its kind and style), undo_check (does undo put everything back, and redo everything forward).
-//  WHAT EVERY run_extendscript GETS, so nobody has to ask:
+//  WHAT A SCRIPT'S CALL GETS WHEN IT IS READ AROUND - observe=true on the call, or every call after values action=auto on=true
+//   (it was every call from 2026-11-01 to 2026-12-20; a call's answer is what its commands named now, and every value is
+//   compared at the job's end by task_diff):
 //    - ALSO CHANGED: what the call changed that its answer did not say. The answer's own lines read named objects by hand; with every value read before and after, what they did not reach is at least listed.
 //      Silent when there is nothing to add.
-//    - CHANGED BETWEEN YOUR CALLS: what differs from where the last call left it - a person's hand, another tool. A person fixes one thing by hand and the next call knows exactly which properties moved.
-//    A document whose read takes longer than a few seconds is left out, and said so once: this runs on the main thread, on every call.
+//    - CHANGED BETWEEN YOUR CALLS: what differs from where the last such call left it - a person's hand, another tool. A person fixes one thing by hand and the next call knows exactly which properties moved.
+//    A document whose read takes longer than a few seconds is left out, and said so once: this runs on the main thread.
 //    (2026-11-17) Such a document is heard by its index instead: its items and stories (KIDMCPIndex - a few columns an object, 2,000
 //     frames in about a second) copied at the end of a call that changed it and compared at the next call's start - "CHANGED BETWEEN
 //     YOUR CALLS ... heard by its index".
@@ -78,10 +80,15 @@ namespace KIDMCPValuesTool
 		next CallBegins finds moved is said as the press's, not as changed between calls. Any thread; the next CallBegins takes it. */
 	void PressedBefore();
 
-	/** A run_extendscript made with observe=false (2026-11-07 late night, proposal 0i-4): CallBegins and CallEnded were not run, so
-		what is known of every document is let go - the next call reads afresh and says nothing moved "between your calls" for what
-		this one did. values take's held reading and the task start's are left: they are asked for by name. */
+	/** A script's call nobody read around (the default since 2026-12-20; observe=false before): CallBegins and CallEnded were not
+		run, so what is known of every document is let go - the next call that is read around reads afresh and says nothing moved
+		"between your calls" for what this one did. values take's held reading and the task start's are left: they are asked for by
+		name. */
 	void CallUnobserved();
+
+	/** Whether a script's call is read around when it does not say (its observe argument): values action=auto on=true, or the
+		audit on - which reads every document before and after by its own contract. Off from the start. */
+	bool ObservesEveryCall();
 
 	/** (2026-12-16) A tool that said what it changed - verify undo / redo: what is known of each document is read again now, as a
 		script's call does at its end (CallEnded), so the next call's CHANGED BETWEEN YOUR CALLS does not tell it again. */

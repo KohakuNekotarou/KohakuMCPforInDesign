@@ -57,6 +57,11 @@ namespace KIDMCPCharacterGlyph
 		left as it was. A place with no glyph of its own (-1: a paragraph's end) reads the first setting, the composite font's
 		base. `askGlyphs` asks the setting's font how many glyphs it has. */
 	bool ComponentOf(IDataBase* db, IPMFont* drawn, int32 glyph, ComponentGlyph& out, bool askGlyphs = false);
+
+	/** The font one setting of a composite font draws with (text.kesGlyphs asks it for its own glyphs and features). `composite`:
+		whether `drawn` is one of the document's composite fonts at all. nil when it is none, has no such setting, or the
+		setting's font cannot be read - a font not on this computer comes back with its status saying so. AddRef'd. */
+	IPMFont* QuerySettingFace(IDataBase* db, IPMFont* drawn, int32 setting, bool& composite);
 }
 
 #endif // __KIDMCPCharacterGlyph_h__

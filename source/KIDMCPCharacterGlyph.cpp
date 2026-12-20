@@ -34,8 +34,13 @@
 #include "Utils.h"
 
 #include "KIDMCPCharacterGlyph.h"
+#include "KIDMCPRust.h"
+#include "kid/kid_glyphs.h"
 #include "KIDMCPLoc.h"						// JapaneseUI - which form of a font's name the DOM gives
 #include "KIDMCPScriptingDefs.h"
+
+#include <algorithm>
+#include <vector>
 
 namespace
 {
@@ -106,24 +111,46 @@ namespace
 			// A ligature's glyph stands at its first character; the characters after it keep the font's space glyph in their
 			// places, the ligature's width split among them (measured 2026-11-08, a probe: "fi" in Kozuka Mincho
 			// Pr6N - 112 at f, 1 at i; ligatures off - f 71, i 74, a space 1). Such a place reads the ligature's glyph.
+			// Which places those are is rust/kid-glyphs' to say, as for text.kesGlyphs (kid_glyphs_clusters): white space the font
+			// draws with its space glyph - a tab, an em space it has no glyph of its own for - is no part of the ligature before
+			// it and reads the glyph it is drawn with (2026-12-19: "fi" and a tab in Minion Pro read 277, 277, 277).
 			if (font != nil)
 			{
 				const Text::GlyphID space = font->GetGlyphID(UTF32TextChar(0x20));
-				TextIterator character(model, at);
-				if (glyph == space && font->GetGlyphID(*character) != space)
+				const int32 glyphCount = glyphs->GetGlyphCount(), charCount = glyphs->GetCharCount();
+				TextIterator asked(model, at);
+				if (glyph == space && font->GetGlyphID(*asked) != space && first > 0 && charCount > 0 && charCount <= model->TotalLength() - runFrom)
 				{
-					// The glyph before the spaces stands for a ligature only when it is not its own character's glyph: a tab drawn
-					// with the space glyph after a plain letter is no part of one, and reads the glyph it is drawn with.
-					for (int32 g = first - 1; g >= 0; --g)
+					const size_t glyphTotal = static_cast<size_t>(glyphCount), charTotal = static_cast<size_t>(charCount);
+					std::vector<int32_t> ids(glyphTotal), own(charTotal), ownVertical(charTotal);
+					std::vector<uint32_t> from(glyphTotal), count(glyphTotal), chars(charTotal);
+					TextIterator character(model, runFrom);
+					for (size_t c = 0; c < charTotal; ++c, ++character)
 					{
-						const Text::GlyphID before = glyphs->GetGlyphAt(g);
-						if (before == space)
+						chars[c] = (*character).GetValue();
+						own[c] = static_cast<int32_t>(font->GetGlyphID(*character));
+						ownVertical[c] = static_cast<int32_t>(font->GetGlyphID(*character, kTrue));
+					}
+					for (int32 g = 0; g < glyphCount; ++g)
+					{
+						int32 charOffset = 0, mapped = 0;
+						glyphs->MapGlyphsToChars(g, 1, &charOffset, &mapped);
+						charOffset = std::max<int32>(0, std::min(charOffset, charCount));
+						mapped = std::max<int32>(0, std::min(mapped, charCount - charOffset));
+						ids[static_cast<size_t>(g)] = static_cast<int32_t>(glyphs->GetGlyphAt(g));
+						from[static_cast<size_t>(g)] = static_cast<uint32_t>(charOffset);
+						count[static_cast<size_t>(g)] = static_cast<uint32_t>(mapped);
+					}
+					KIDMCPRust::Answer places(::kid_glyphs_clusters(&ids[0], &from[0], &count[0], glyphTotal, &chars[0], &own[0], &ownVertical[0],
+						charTotal, static_cast<int32_t>(space)));
+					const int64 place = at - runFrom;
+					while (places.Ok() && places.IntsLeft() >= 4)
+					{
+						const int64 charFrom = places.NextInt(), charSpan = places.NextInt(), glyphFrom = places.NextInt(), glyphSpan = places.NextInt();
+						if (place < charFrom || place >= charFrom + charSpan)
 							continue;
-						int32 charOffset = 0, charCount = 0;
-						glyphs->MapGlyphsToChars(g, 1, &charOffset, &charCount);
-						TextIterator owner(model, runFrom + charOffset);
-						if (font->GetGlyphID(*owner) != before)
-							glyph = before;
+						if (place > charFrom && glyphSpan > 0 && glyphFrom >= 0 && glyphFrom < glyphCount)
+							glyph = glyphs->GetGlyphAt(static_cast<int32>(glyphFrom));
 						break;
 					}
 				}
@@ -179,20 +206,69 @@ bool KIDMCPCharacterGlyph::ComponentOf(IDataBase* db, IPMFont* drawn, int32 glyp
 		const PMString style = setting->GetFontStyle();
 		out.setting = index;
 		out.glyph = (glyph > 0) ? (glyph & 0xFFFF) : glyph;
-		out.font = font->GetFamilyNameNative();
-		out.font.Append(PMString("\t"));
-		out.font.Append(style);
-		out.glyphs = -1;
-		if (askGlyphs)
+		// (IFontFamily::QueryFace: "check for nil and FontStatus() == IPMFont::kFontInstalled to see if the font is installed".)
+		InterfacePtr<IPMFont> face(font->QueryFace(style));
+		const bool installed = (face != nil && face->GetFontStatus() == IPMFont::kFontInstalled);
+		// Font.name's form IN THE INTERFACE'S LANGUAGE, as GetActualFont names a plain font (2026-12-19: an English InDesign
+		// answered a Japanese font's native family name here - app.fonts takes that name, but the Font it gives back is named
+		// by its roman name, as appliedFont.name is; the plain font's name had been put right on 2026-12-17, this one not).
+		const bool native = KIDMCPLoc::JapaneseUI();
+		PMString family, styleName;
+		if (installed)
 		{
-			// (IFontFamily::QueryFace: "check for nil and FontStatus() == IPMFont::kFontInstalled to see if the font is installed".)
-			InterfacePtr<IPMFont> face(font->QueryFace(style));
-			if (face != nil && face->GetFontStatus() == IPMFont::kFontInstalled)
-				out.glyphs = face->GetNumGlyphs();
+			if (native)
+			{
+				face->AppendFamilyNameNative(family);
+				face->AppendStyleNameNative(styleName);
+			}
+			else
+			{
+				face->AppendFamilyName(family);
+				face->AppendStyleName(styleName);
+			}
 		}
+		if (family.empty())
+			family = native ? font->GetFamilyNameNative() : font->GetFamilyName();
+		if (styleName.empty())
+			styleName = style;
+		out.font = family;
+		out.font.Append(PMString("\t"));
+		out.font.Append(styleName);
+		out.glyphs = (askGlyphs && installed) ? face->GetNumGlyphs() : -1;
 		return true;
 	}
 	return false;
+}
+
+
+IPMFont* KIDMCPCharacterGlyph::QuerySettingFace(IDataBase* db, IPMFont* drawn, int32 setting, bool& composite)
+{
+	composite = false;
+	if (db == nil || drawn == nil || setting < 0)
+		return nil;
+	InterfacePtr<IDocument> doc(db, db->GetRootUID(), UseDefaultIID());
+	InterfacePtr<IStyleNameTable> composites(doc != nil ? doc->GetDocWorkSpace() : UIDRef(nil, kInvalidUID), IID_ICOMPOSITEFONTLIST);
+	if (composites == nil)
+		return nil;
+	PMString family;
+	drawn->AppendFamilyNameNative(family);
+	for (int32 i = 0; i < composites->GetNumStyles(); ++i)
+	{
+		// Found as ComponentOf finds it: by the run's font's family name.
+		InterfacePtr<ICompositeFont> font(db, composites->GetNthStyle(i), IID_ICOMPOSITEFONT);
+		if (font == nil || (font->GetNativeFontFamilyName() != family && font->GetFontFamilyName() != family))
+			continue;
+		composite = true;
+		if (setting >= font->GetCharClassLength())
+			return nil;
+		InterfacePtr<ICompFontDataSettings> settings(font->GetCharClass(setting));
+		const UID fontUID = (settings != nil) ? settings->GetFontUID() : kInvalidUID;
+		if (fontUID == kInvalidUID || !db->IsValidUID(fontUID))
+			return nil;
+		InterfacePtr<IFontFamily> familyOfSetting(db, fontUID, UseDefaultIID());
+		return (familyOfSetting != nil) ? familyOfSetting->QueryFace(settings->GetFontStyle()) : nil;
+	}
+	return nil;
 }
 
 

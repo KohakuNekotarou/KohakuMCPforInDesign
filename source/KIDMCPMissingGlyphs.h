@@ -85,6 +85,7 @@
 #include <string>
 #include <vector>
 
+class IDocument;
 class IScript;
 class IScriptRequestData;
 class ITextModel;
@@ -114,6 +115,12 @@ namespace KIDMCPMissingGlyphs
 		@param at OUT their text indices, in order.
 		@param fonts OUT the full names of the fonts that lack them, each once, in the order met. */
 	void InSetText(ITextModel* model, std::vector<int32>& at, std::vector<std::string>& fonts);
+
+	/** (2026-12-20, an evaluation: proof said NOT CHECKED of an overset story's pink boxes while the page watch had named them) The
+		pink boxes in the part of each overset story that is set - read as InSetText reads them, after the composer is asked as
+		kesMissingGlyphs asks it - for proof's script, as a JavaScript object: {doc: "<its name>", stories: {"<story id>": [how
+		many, "<the characters, each once>", "<the fonts>"], ...}}. "{}" off the main thread. */
+	std::string OversetSetPartJs(IDocument* doc);
 }
 
 #endif // __KIDMCPMissingGlyphs_h__

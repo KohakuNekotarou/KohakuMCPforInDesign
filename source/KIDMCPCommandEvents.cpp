@@ -184,6 +184,7 @@ bool							gFollowing = false;	// the history observer is on the command process
 bool							gShutDown = false;	// Shutdown came: the observer is not put on again by a document attached after it
 int32							gRedoLooks = 0;	// a redo told by its message, its step not back yet: the looks left (KIDMCPHistoryObserver)
 bool							gUndoing = false;	// an undo or a redo of the history in the middle of its operation (+27 / +28 until +30)
+bool							gMarksInside = false;	// the same, kept whether or not steps are followed - the marks' (HistoryMoved)
 bool							gFollowingSteps = false;	// undo or redo watched: the seals kept and each step told (FollowHistory)
 // A STEP THROWN AWAY (2026-11-17 - the header): the history's operations, +30 ... +31, counted; one with nothing between them is a
 //  step InDesign rolled back as it ended, and what was recorded since the last end (gStood) is not told.

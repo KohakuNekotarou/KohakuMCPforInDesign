@@ -171,6 +171,11 @@ namespace KIDMCPDocWatch
 	*/
 	std::string ActiveLine();
 
+	/** (2026-12-20) "[!] NO DOCUMENT IN FRONT: ..." when a document open has a window but InDesign's front holds none - app.activeDocument
+		and app.select fail then, and the answer says which document action=activate brings forward. Empty otherwise, and when every
+		open document is windowless (no front is the ordinary state then). Main thread. */
+	std::string NoFrontDocumentLine();
+
 	/** "" - or, when documents a tool call made or opened are open still, one line naming them, with how long ago
 		(2026-11-03, another plug-in's M9 round: a script cut off before its clean-up left its test
 		document open, and ping said only how many were open). A document that came while any call ran counts - a person's

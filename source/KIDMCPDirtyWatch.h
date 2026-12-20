@@ -266,6 +266,31 @@ namespace KIDMCPDirtyWatch
 			records. Empty document: false. Until Close(), false. */
 		bool SettingsMayHaveChanged() const { return fSettingsTouched; }
 
+		/** What the window saw in ONE document other than the front one: Created, Deleted, BornAndGone and Written, by the
+			same rules. */
+		struct Other
+		{
+			std::map<uint32, uint32>	fCreated;
+			std::map<uint32, uint32>	fDeleted;
+			std::set<uint32>			fBornAndGone;
+			std::map<uint32, uint32>	fWritten;
+			bool						fLivesComplete;
+
+			Other() : fLivesComplete(true) {}
+		};
+
+		/** THE OTHER OPEN DOCUMENTS ARE WATCHED TOO (2026-12-20). The window watched the front document alone, and a script
+			names its documents more often than it brings them forward: what it made in a document behind the front one was
+			listed only where a later command named it, a style it edited there not at all, and expect= could not be checked
+			there. Each document open when the window opened has an observer of its own until Close() - one that hears only
+			when its document is written, so a document the script leaves alone costs nothing. Pages are not asked of them
+			(Pages() is the front document's), nor settings.
+			A document opened or made while the window is open is not in it; one closed while it is open is not either.
+			AND THE DOCUMENT THE WINDOW OPENED ON, when the script brought another to the front: Database() is nil then and
+			 the readings above are empty - they are here, under its database.
+			Empty until Close(). The keys are compared, never followed: each was an open document's when Close() ran. */
+		const std::map<IDataBase*, Other>& Others() const { return fOthers; }
+
 	private:
 		ScriptWindow(const ScriptWindow&);
 		ScriptWindow& operator=(const ScriptWindow&);
@@ -284,6 +309,7 @@ namespace KIDMCPDirtyWatch
 		bool						fLivesComplete;
 		std::map<uint32, uint32>	fWritten;
 		bool						fSettingsTouched;
+		std::map<IDataBase*, Other>	fOthers;
 	};
 
 	/** A label is being set on this object (kSetScriptingTagCmdBoss - KIDMCPCallValues, which reads the command's own list of
@@ -292,7 +318,7 @@ namespace KIDMCPDirtyWatch
 		without naming them". Forgotten when a window opens. */
 	void NoteLabelTarget(IDataBase* db, uint32 uid);
 
-	/** The watched document is closing: detach NOW, while its database is still alive.
+	/** The watched document is closing - or one a ScriptWindow watches beside it: detach NOW, while its database is still alive.
 
 		WHY (2026-10-12). The watch knew its document only by the
 		database's ADDRESS, and a freed address is handed to the next document opened:
@@ -301,7 +327,7 @@ namespace KIDMCPDirtyWatch
 		could only leak the observer, the database it was in being gone. kBeforeCloseDoc is the one
 		moment both are avoided, the same moment the clone and the marks let go.
 		Called by KIDMCPDocWatch's close responder, on the main thread. The records are KEPT.
-		@param db IN the closing document's database; anything but the watched one is ignored.
+		@param db IN the closing document's database; one that is not watched is ignored.
 	*/
 	void NoticeDocumentClosing(IDataBase* db);
 

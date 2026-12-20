@@ -206,10 +206,8 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPTASKCONTROL, kKIDMCPPrefix + 9)
 	the UI half alone and refused to load it. */
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPTREECONTROL, kKIDMCPPrefix + 10)
 
-/** The menu's way to "verify every change". See IKIDMCPVerifySwitch.h for why the switch is a
-	menu item and not an argument - the short version is that a tool argument would be reachable
-	by the client, and this one must not be. */
-DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPVERIFYSWITCH, kKIDMCPPrefix + 11)
+// kKIDMCPPrefix + 11 WAS IID_IKIDMCPVERIFYSWITCH (2026-09-04 to 2026-12-20): the menu's way to "verify every change", a
+//  person's switch over whether a script's call was reported. A call always reports now (KIDMCPMcpCall.cpp). RETIRED, NOT FREE.
 // The blue pencil's way into the ledger, for the UI half (IKIDMCPPencilControl.h).
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPPENCILCONTROL, kKIDMCPPrefix + 12)
 // Which of the person's Blue Pencil strokes are alive - the snapshot interface on kDocBoss that
@@ -246,7 +244,9 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPREPEATCONTROL, kKIDMCPPrefix + 21)
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCLICKCONTROL, kKIDMCPPrefix + 23)
 // "Save a Copy at Each Task Start" (2026-12-18 - IKIDMCPCopySwitch.h). On kKIDMCPHttpControlBoss, beside the file switch.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCOPYSWITCH, kKIDMCPPrefix + 24)
-// next free InterfaceID: kKIDMCPPrefix + 25
+// "Let the AI Keep Helper Scripts" (2026-12-19 - IKIDMCPHelperSwitch.h). On kKIDMCPHttpControlBoss, beside the copy switch.
+DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPHELPERSWITCH, kKIDMCPPrefix + 25)
+// next free InterfaceID: kKIDMCPPrefix + 26
 
 // MessageIDs:
 // The one thing the model half broadcasts: "what the menu-bar column should say has changed."
@@ -284,8 +284,7 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPDirtyWatchImpl, kKIDMCPPrefix + 10)
 // kKIDMCPPrefix + 11 WAS kKIDMCPDiffMethodImpl (2026-09-01 to 2026-09-02). RETIRED with the boss.
 // The menu's way to the task-start copy. See IKIDMCPTaskControl.h.
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPTaskControlImpl, kKIDMCPPrefix + 12)
-// The menu's switch for "verify every change". See IKIDMCPVerifySwitch.h.
-DECLARE_PMID(kImplementationIDSpace, kKIDMCPVerifySwitchImpl, kKIDMCPPrefix + 13)
+// kKIDMCPPrefix + 13 WAS kKIDMCPVerifySwitchImpl (2026-09-04 to 2026-12-20). RETIRED with its interface.
 // The mark tool (KIDMCPMarkTextAdornment.cpp / KIDMCPMarkPageAdornment.cpp).
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPMarkTextBackImpl, kKIDMCPPrefix + 14)
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPMarkTextFrontImpl, kKIDMCPPrefix + 15)
@@ -347,7 +346,9 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPClickControlImpl, kKIDMCPPrefix + 49
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPINXErrorHandlerImpl, kKIDMCPPrefix + 50)
 // "Save a Copy at Each Task Start" (2026-12-18, KIDMCPTaskCopy.cpp).
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPCopySwitchImpl, kKIDMCPPrefix + 51)
-// next free ImplementationID: kKIDMCPPrefix + 52
+// "Let the AI Keep Helper Scripts" (2026-12-19, KIDMCPHelpers.cpp).
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPHelperSwitchImpl, kKIDMCPPrefix + 52)
+// next free ImplementationID: kKIDMCPPrefix + 53
 
 // Resource IDs:
 /** The icon a .py has in the Scripts panel (KIDMCP.fr; the runner's GetFileIcon): PNGA / PNGAD at 16, +kHIDPIIconOffset
@@ -767,7 +768,11 @@ DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPImportAlertHarmlessPropertyScriptElement
 // A document's own task start (2026-12-18) - KIDMCPTaskSource.
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPTaskStartStampPropertyScriptElement, kKIDMCPBand2Prefix + 32)	// document.kesTaskStartStamp
 DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPMissingFontsPropertyScriptElement, kKIDMCPBand2Prefix + 33)	// document.kesMissingFonts (2026-12-18)
-// next free ScriptInfoID: kKIDMCPBand2Prefix + 34
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPGlyphsPropertyScriptElement, kKIDMCPBand2Prefix + 34)			// text.kesGlyphs (2026-12-19, KIDMCPGlyphRuns)
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPGlyphSubstitutionsPropertyScriptElement, kKIDMCPBand2Prefix + 35)	// text.kesGlyphSubstitutions
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPGlyphAccessMethodScriptElement, kKIDMCPBand2Prefix + 36)		// font.kesGlyphAccess
+DECLARE_PMID(kScriptInfoIDSpace, kKIDMCPGlyphsOfMethodScriptElement, kKIDMCPBand2Prefix + 37)			// font.kesGlyphsOf
+// next free ScriptInfoID: kKIDMCPBand2Prefix + 38
 
 // InvalHandlerIDs: none.
 // kKIDMCPPencilUndoInvalHandlerID (kKIDMCPPrefix + 0) was the Blue Pencil's modified-flag inval

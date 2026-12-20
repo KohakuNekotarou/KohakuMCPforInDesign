@@ -17,14 +17,26 @@
 //  earlier draft of this scoped the snapshot to the selection and would have missed the very case
 //  named above.
 //
-//  ***** WHERE THE "BEFORE" COMES FROM: THE DOCUMENT'S INX, KEPT FROM CALL TO CALL *****
+//  ***** WHO ANSWERS WHICH HALF (2026-12-20) *****
+//
+//      a call's own answer   WHAT IT TOUCHED - the objects its commands named and what its window saw made, written and
+//                            deleted, each with the values read in front of the first command that named it and again
+//                            after the script (TouchedReport, KIDMCPCallValues). The live document is read for those
+//                            objects only: nothing whole is compared on a call. (From 2026-10-12; every value of every
+//                            open document was read around each call as well from 2026-11-01 to 2026-12-20, and is now
+//                            read only for a call that asks - observe=true, KIDMCPValuesTool.)
+//      task_diff             "AND NOTHING ELSE" - the whole document against its task start, once, at the job's end
+//                            (DiffAgainstMark), and by itself wherever a start would go uncompared (KIDMCPTaskGate).
+//
+//  ***** WHERE task_diff's "BEFORE" COMES FROM: THE DOCUMENT'S INX *****
 //
 //  SINCE 2026-10-12 (verify V2): every comparison here
-//  reads two WHOLE-DOCUMENT INX exports (KIDMCPInxSnapshot - IINXManager::ExportINX into memory) parsed into models.
-//  The "before" of a call is the state KIDMCPInxCache kept from the previous call while two seals say nothing has
-//  happened since (KIDMCPCmdWatch::Generation, KIDMCPHistorySeal), exported just before the script otherwise; the
-//  "after" is exported when the script ends and kept as the next call's "before". Undo/redo compare the same way
-//  around the step; since-task-start compares against an INX state taken at the task start. The document itself is
+//  reads two WHOLE-DOCUMENT INX exports (KIDMCPInxSnapshot - IINXManager::ExportINX into memory) parsed into models:
+//  the state taken at the task start (KIDMCPInxCache's mark), and an export of the document now - which KIDMCPInxCache
+//  keeps while two seals say nothing has happened since (KIDMCPCmdWatch::Generation, KIDMCPHistorySeal), so a start
+//  taken right after a comparison exports nothing again. Undo/redo compare the same way around the step. (For one
+//  evening, 2026-10-12, each call compared a "before" kept from the call before it against an "after" exported when
+//  its script ended - 0.15 s on a small document, 8 s on fifty pages, a call.) The document itself is
 //  never moved. Routes that are gone and are worth naming so that nobody rebuilds one:
 //
 //      a baseline TAKEN BY HAND (snapshot/diff)  - needed the caller to know IN ADVANCE that they
@@ -106,8 +118,10 @@
 #include <vector>
 
 
+class ICmdHistory;
 class IDataBase;
 class IDocument;
+class UIDRef;
 
 /** Compare the document against the copy taken before the change. MAIN THREAD ONLY - everything
 	here reads the object model. */
@@ -203,11 +217,24 @@ namespace KIDMCPVerify
 		@return true when a comparison was made (for at least one document).
 		(A `pixels` IN stood last until 2026-10-12 - also photograph the pages; it went with the images.)
 	*/
-	bool DiffAgainstMark(std::string& out, const std::string& document = std::string());
+	bool DiffAgainstMark(std::string& out, const std::string& document = std::string(), int parts = 7);
 
-	/** One document's block of DiffAgainstMark. @param frontName IN the active document's name when it is not the one
-		compared and no other block is said ("" otherwise). */
-	bool DiffOneAgainstMark(std::string& out, IDocument* subject, const std::string& frontName);
+	/** One document's block of DiffAgainstMark, in three parts - looks, stories, everything else (KIDMCPTaskDiffSay.h).
+		@param frontName IN the active document's name when it is not the one compared and no other block is said ("" otherwise).
+		@param parts IN which parts (KIDMCPTaskDiffSay::kAskLooks | kAskStories | kAskElse; 7 is all three). Only all three
+		count as "compared" for the gate (KIDMCPTaskGate::Compared) and are remembered for the next comparison's "since your last".
+		@param standing IN KIDMCPPageWatch::Now's text when the caller has read it (several documents, one reading); nil: read here. */
+	bool DiffOneAgainstMark(std::string& out, IDocument* subject, const std::string& frontName, int parts = 7,
+							const std::string* standing = nullptr);
+
+	/** (2026-12-20) How many lines the last DiffAgainstMark - or the last DiffOneAgainstMark called by itself - marked [!]:
+		changed, and no call accounts for it - what the request did not ask for, as far as the comparison can tell. 0 when
+		it compared nothing. */
+	int32 LastDiffNotAsked();
+
+	/** Whether the last TouchedReport listed nothing of the document in front: no object touched, made or deleted, none made
+		and removed again, no setting changed - and the document not new in the call. */
+	bool LastReportWasEmpty();
 
 	/** (2026-11-05, the job undo - KIDMCPJobUndo) Whether the FRONT document is now as it was at the task start, by
 		DiffAgainstMark's own comparison - the INX state held at the task start against an export now, and the page set - as a
@@ -259,8 +286,13 @@ namespace KIDMCPVerify
 		@param expect IN the step name the caller believes is on top, or empty to skip the check.
 		       PASS IT. Between seeing a diff and deciding to undo it, the user may have typed a
 		       word, and undoing their work instead of yours is the one unrecoverable mistake here.
+		@param document IN (2026-12-19) whose - part of a document's name or its number, as History takes it: stepped where it
+		       stands, not brought forward. Empty: the front document.
 	*/
-	bool Revert(int32 steps, const std::string& expect, std::string& out, bool allOrNothing = false);
+	bool Revert(int32 steps, const std::string& expect, std::string& out, bool allOrNothing = false, const std::string& document = std::string());
+
+	/** (2026-12-20) The same, expect one part of a name for each step from the top - verify's expect given as a list. */
+	bool Revert(int32 steps, const std::vector<std::string>& expect, std::string& out, bool allOrNothing = false, const std::string& document = std::string());
 
 	/** Puts back what undo took away.
 
@@ -276,8 +308,23 @@ namespace KIDMCPVerify
 
 		@param expect IN the step name the caller believes is on top of the REDO stack, or empty to
 		       skip the check. Pass it, for the same reason as undo.
+		@param document IN whose, as Revert's.
 	*/
-	bool Redo(int32 steps, const std::string& expect, std::string& out, bool allOrNothing = false);
+	bool Redo(int32 steps, const std::string& expect, std::string& out, bool allOrNothing = false, const std::string& document = std::string());
+
+	/** (2026-12-20) The same, expect one part of a name for each step from the top. */
+	bool Redo(int32 steps, const std::vector<std::string>& expect, std::string& out, bool allOrNothing = false, const std::string& document = std::string());
+
+	/** The redo steps of target that stand: ICmdHistory's count while InDesign says it can redo, 0 once it says it cannot.
+		A NEW STEP DROPS THE REDO SIDE, AND InDesign GOES ON COUNTING IT (2026-12-20, suite jobundo live: redo-lost-said):
+		three steps undone, a new change by a script, and GetRedoStepCount read 3 with their names - through 8 s of waiting
+		and through CmdUtils::ProcessScheduledCmds - until the scripting DOM was next asked for a property; CanRedo said no
+		from the start, and yes for a redo side that stood. The read of every value around each call asked the DOM, so the
+		count had settled by a call's end until calls were no longer read around: the job's ledger then held three steps
+		to redo that InDesign refused, and verify action=history listed them as waiting.
+		Inside a trial's step the count is given as it is: an open step may say no for a redo side that stands.
+		-1 when history is nil. Main thread. */
+	int32 RedoStepsStanding(ICmdHistory* history, const UIDRef& target);
 
 	/** What the front document holds now, as an inventory (2026-10-12 - an allow-list of elements with every attribute,
 		about forty thousand characters for a four-page document, until then): each page's items with label, id, place and
@@ -285,6 +332,10 @@ namespace KIDMCPVerify
 		@param out OUT the inventory, or why there is none.
 	*/
 	bool Report(std::string& out);
+
+	/** (2026-12-20, an evaluation: "verify action=report reads only the front document") The same of the document named - part of
+		its name or its number from 1, as History takes it; empty: the front one. */
+	bool Report(std::string& out, const std::string& document);
 
 	/** WHICH PLUG-INS' DATA THE FRONT DOCUMENT RECORDS (2026-10-31; proposal a7 of another plug-in's 10-28 run: what a script cannot see,
 		and verify's other readings do not show, as they read the DOM): its content manager's list (IContentMgr, what InDesign's own
@@ -301,14 +352,14 @@ namespace KIDMCPVerify
 		@param watchMark IN KIDMCPCmdWatch::Mark() taken before the script.
 		@param newDocument IN the front document was created or opened in this call - its objects are listed as new and
 		       it is counted, not compared (the documents' own events are the caller's - KIDMCPDocWatch::Since).
-		@param out OUT the report, its SUMMARY line first.
+		@param out OUT the report: what was touched, a line an object (the counts are the answer's head line - KIDMCPCallSummary).
 		@param objectPages OUT (optional) the ordinals of the pages the listed objects stand on - for the page list's
 		       "no touched object on them" (KIDMCPTouchedPages::Describe).
 		@param openedDocument IN the front document was OPENED in this call (newDocument is false for it - nothing in it
 		       is the script's or a new document's own): listed as any other, under a line that says so (2026-10-13).
 		@return false when there is no front document, with `out` saying why. */
 	bool TouchedReport(size_t watchMark, bool newDocument, std::string& out, std::set<int>* objectPages = nil,
-					   bool openedDocument = false);
+					   bool openedDocument = false, bool keepsItsStep = true);	// keepsItsStep: false for a trial (its step is undone)
 
 	/** "touched, nothing read as changed" AGAINST THE ANSWER'S OWN "ALSO CHANGED" (2026-11-06, proposal 1 of 2026-11-03):
 		kesAddContent and an InCopy export changed a story's link, lockState and storyTitle - values the touched report
@@ -326,7 +377,7 @@ namespace KIDMCPVerify
 
 	/** What the call means to change (run_extendscript's expect, 2026-10-13): labels, names, ids or Selves, a trailing *
 		matching the beginning. The next TouchedReport consumes it and puts first what changed that is not on the list,
-		and what on the list nothing touched. */
+		and what on the list nothing touched - or, all of it met and nothing else changed, has the head line say "expect ok". */
 	void SetExpected(const std::vector<std::string>& tokens);
 
 	/** A page as the report names it - "p.iv" (its label, sections counted) or "master A-Master" - or "". */
@@ -358,6 +409,11 @@ namespace KIDMCPVerify
 	void SetScriptLives(const std::map<uint32, uint32>& created, const std::map<uint32, uint32>& deleted,
 						const std::set<uint32>& bornAndGone, const std::map<uint32, uint32>& dirtiedOffPage,
 						IDataBase* db, bool complete);
+
+	/** The same of ONE OTHER document the window watched (KIDMCPDirtyWatch::ScriptWindow::Others, 2026-12-20) - called after
+		SetScriptLives, once a document; spent by the same TouchedReport. */
+	void SetOtherLives(IDataBase* db, const std::map<uint32, uint32>& created, const std::map<uint32, uint32>& deleted,
+					   const std::set<uint32>& bornAndGone, const std::map<uint32, uint32>& written, bool complete);
 
 	/** The snippet XML itself, entire. TENS OF KILOBYTES.
 

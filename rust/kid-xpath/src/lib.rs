@@ -485,6 +485,129 @@ fn style_notes(expression: &str, shown: &[Shown]) -> Vec<String> {
     )]
 }
 
+/// The element and attribute names of a node's head ("item @id=\"5\" @class=\"Rectangle\""): its element, its attributes.
+fn head_attributes(head: &str) -> (&str, Vec<&str>) {
+    let element = head.split(' ').next().unwrap_or("");
+    let mut attributes = Vec::new();
+    let mut rest = &head[element.len()..];
+    while let Some(i) = rest.find(" @") {
+        let after = &rest[i + 2..];
+        let Some(eq) = after.find("=\"") else { break };
+        attributes.push(&after[..eq]);
+        // past the value: to its closing quote, a quote after a backslash being one of its characters
+        let value = &after[eq + 2..];
+        let mut escaped = false;
+        let mut end = value.len();
+        for (k, c) in value.char_indices() {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == '"' {
+                end = k + 1;
+                break;
+            }
+        }
+        rest = &value[end..];
+    }
+    (element, attributes)
+}
+
+/// The attributes each step's predicate asks of its own element, once each: //item[@page = '1'] asks @page of item. An
+/// attribute reached by a path in the predicate (parent::page/@name) is another element's, and left out.
+fn step_attributes(expression: &str) -> Vec<(String, String)> {
+    let code = code_of(expression);
+    let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_' || c == b'-';
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (i, _) in code.iter().enumerate().filter(|(_, c)| **c == b'[') {
+        let mut end = i;
+        while end > 0 && code[end - 1] == b' ' {
+            end -= 1;
+        }
+        let mut start = end;
+        while start > 0 && word(code[start - 1]) {
+            start -= 1;
+        }
+        if start == end || (start > 0 && (code[start - 1] == b'@' || code[start - 1] == b'$' || code[start - 1] == b':')) {
+            continue;
+        }
+        let element = String::from_utf8_lossy(&code[start..end]).into_owned();
+        // (an attribute in a predicate of a step inside this one - x[y[@a]] - is y's, and its own '[' says so)
+        let (mut brackets, mut parens) = (0usize, 0usize);
+        let mut j = i + 1;
+        while j < code.len() {
+            match code[j] {
+                b'[' => brackets += 1,
+                b'(' => parens += 1,
+                b']' if brackets == 0 => break,
+                b']' => brackets -= 1,
+                b')' if parens == 0 => break,
+                b')' => parens -= 1,
+                b'@' if brackets == 0 => {
+                    let mut before = j;
+                    while before > i + 1 && code[before - 1] == b' ' {
+                        before -= 1;
+                    }
+                    let mut k = j + 1;
+                    while k < code.len() && word(code[k]) {
+                        k += 1;
+                    }
+                    let pair = (element.clone(), String::from_utf8_lossy(&code[j + 1..k]).into_owned());
+                    if code[before - 1] != b'/' && !pair.1.is_empty() && !out.contains(&pair) {
+                        out.push(pair);
+                    }
+                }
+                _ => {}
+            }
+            j += 1;
+        }
+    }
+    out
+}
+
+/// (2026-12-20, a tester's: //item[@page = '1'] found nothing and said nothing - the tree has @page, on paragraphs) An
+/// attribute a step asks of its element that no element of that name in the tree carries: said, with what that element
+/// carries, where the attribute stands instead, and for a page, how an object is found on one.
+fn attribute_notes(expression: &str, shown: &[Shown]) -> Vec<String> {
+    let mut notes = Vec::new();
+    for (element, attribute) in step_attributes(expression) {
+        let mut met = false;
+        let mut carried = false;
+        let mut its: Vec<&str> = Vec::new();
+        let mut elsewhere: Vec<&str> = Vec::new();
+        for s in shown {
+            let (name, attributes) = head_attributes(&s.head);
+            let has = attributes.contains(&attribute.as_str());
+            if name == element {
+                met = true;
+                carried = carried || has;
+                for a in attributes {
+                    if !its.contains(&a) {
+                        its.push(a);
+                    }
+                }
+            } else if has && !elsewhere.contains(&name) {
+                elsewhere.push(name);
+            }
+        }
+        if !met || carried {
+            continue;
+        }
+        let mut note = format!(
+            "the tree has no {element} with @{attribute} - asked of {element}, it finds nothing; {element} carries {}",
+            if its.is_empty() { "none".to_owned() } else { its.iter().map(|a| format!("@{a}")).collect::<Vec<_>>().join(", ") }
+        );
+        if !elsewhere.is_empty() {
+            let _ = write!(note, "; @{attribute} stands on {}", elsewhere.join(", "));
+        }
+        if attribute == "page" && OBJECT_ELEMENTS.contains(&element.as_str()) {
+            let _ = write!(note, " - an object stands under its page: //page[@name = '1']//{element}");
+        }
+        notes.push(note);
+    }
+    notes
+}
+
 /// A note the answer puts above what was found: a name the tree does not have finds nothing, and the answer is still "ok".
 fn loud(note: &str) -> bool {
     note.starts_with("the tree has no ") || note.starts_with("no style the text is set in is named ")
@@ -1570,6 +1693,7 @@ pub fn start(document: &str, tables: &[Table], expression: &str, limits: &Limits
     let mut made = build(document, tables, &wants)?;
     made.notes.extend(notes_of(expression, &wants));
     made.notes.extend(style_notes(expression, &made.shown));
+    made.notes.extend(attribute_notes(expression, &made.shown));
     let options = RunOptions {
         time_limit_ms: limits.time_limit_ms,
         implicit_timezone_minutes: limits.timezone_minutes,

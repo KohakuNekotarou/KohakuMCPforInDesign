@@ -133,6 +133,11 @@ namespace KIDMCPDomRequest
 		Held& operator=(const Held&);
 	};
 
+	// One of the lines of ExtendScript a language's own module runs through app.doScript - 'alert', 'confirm', 'prompt', 'open',
+	// 'save', 'save_at', 'folder' (the choosers), 'locale' - or "" for a name there is none of. The module asks for the text here
+	// and hands it to app.doScript: the request knows it then, as a script that writes to no document (no task start taken).
+	std::string OwnExtendScript(const std::string& name);
+
 	// What a script is asking of the DOM at this moment - "set TextFrame.rotationAngle = 1e+300 of /document[...]" - or "": for
 	// the crash record (KIDMCPCrashWatch), which reads it while the process dies. A fixed buffer; the main thread writes it.
 	const char* AskedNow();

@@ -1,0 +1,8 @@
+[package]
+name = "kid-glyphs"
+description = "Kohaku MCP for Adobe InDesign: what a composed line draws for its characters - the glyphs of each, and what a glyph that is not its character's own is"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]

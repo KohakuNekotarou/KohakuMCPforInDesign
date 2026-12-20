@@ -456,6 +456,10 @@ enum KIDMCPScriptProperties
 	// kesInsertGlyph's argument, named "kes glyph" - one code, one name.
 	p_KIDMCPCharGlyphID				= 'pKIG',	// G=Glyph - character.kesGlyphID
 	p_KIDMCPActualFont				= 'pKIA',	// A=Actual font - character.kesActualFont
+	p_KIDMCPGlyphs					= 'pKID',	// D=Drawn - text / story.kesGlyphs, the glyphs of each character (2026-12-19, KIDMCPGlyphRuns)
+	p_KIDMCPGlyphSubstitutions		= 'pKIE',	// E=Explained - text / story.kesGlyphSubstitutions, [[text, kind, glyphs, features, glyphOf], ...]
+	e_KIDMCPGlyphAccess				= 'eKIG',	// G=Glyph - font.kesGlyphAccess(glyph): the characters and features that reach a glyph
+	e_KIDMCPGlyphsOf				= 'eKIF',	// F=the Font's own glyphs - font.kesGlyphsOf(characters); its argument is p_KIDMCPTypeCharacters ("kes characters": one name, one code)
 	// 2026-11-08 - where a text stands, line by line (KIDMCPCaret::LineBoxes). Not "kes bounds": that name is kesPixelHash's
 	// argument ('pKIb') - one name, one code.
 	p_KIDMCPLineBoxes				= 'pKIB',	// B=Boxes - text.kesLineBoxes, [[page, [y1, x1, y2, x2]], ...]
