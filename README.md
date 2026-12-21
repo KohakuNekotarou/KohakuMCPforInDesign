@@ -221,10 +221,10 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 419 of the 474 ScriptIDs in 0.3.15 (December 2026); 48 - 45 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 419 of the 474 ScriptIDs in 0.3.16 (December 2026); 48 - 45 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
 
 ## Source code
-The source of what **Kohaku MCP for Adobe InDesign** 0.3.15 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+The source of what **Kohaku MCP for Adobe InDesign** 0.3.16 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
 
 With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
 

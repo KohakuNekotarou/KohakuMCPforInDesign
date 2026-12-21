@@ -45,6 +45,9 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		// (2026-12-19) Whether a script the AI runs may keep Python functions as files on this PC, for its later scripts.
 		kKIDMCPUIHelperSwitchMenuKey,	"Let the AI Keep Helper Scripts",
 		kKIDMCPUIHelperListMenuKey,		"List Kept Helper Scripts...",
+		// (2026-12-21) The two dynamic items, never shown in a menu: they put the NEW switches' pictures right as a sub-menu opens.
+		kKIDMCPUISettingsPicturesKey,	"MCP Settings Switch Pictures",
+		kKIDMCPUIPreferencesPicturesKey,	"Preferences Switch Pictures",
 		// (2026-12-19) How many of those copies a document keeps: the sub-menu, and the numbers in it.
 		kKIDMCPUICopiesToKeepMenuKey,	"Task Start Copies to Keep",
 		kKIDMCPUICopiesKept1MenuKey,	"1",

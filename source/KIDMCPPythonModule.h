@@ -803,7 +803,9 @@ R"KIDMCPPY(                raise TypeError("%s() got its argument '%s' twice" % 
             for key, value in named.items():
                 if type(value) is str and _ABSOLUTE_PATH.match(value):
                     named[key] = _PathText(value)
-        if self._name == 'exportFile' and not self._collection and params:
+        # Only a document's export reads the range (2026-12-21, the recheck): a page item's JPG or PNG (rectangle.exportFile)
+        # writes that item alone, whatever pageString says - and was refused here as a document's was.
+        if self._name == 'exportFile' and not self._collection and params and self._target._kind == 'Document':
             _check_ranged_export(named.get(params[0]))
         # An argument given as None is not given, as undefined is in ExtendScript: add(None, None, reference).
         record = ('r', tuple((key, _wire(value)) for key, value in named.items() if value is not None))
@@ -1041,7 +1043,8 @@ class _Collections:
     def itemByID(self, id):
         for part in self._parts:
             found = part.itemByID(id)
-            if found.isValid:
+)KIDMCPPY",
+R"KIDMCPPY(            if found.isValid:
                 return found
         return _class(self._element)(None, self._element)
 
@@ -1053,8 +1056,7 @@ class _Collections:
 
     def middleItem(self):
         items = self._all()
-)KIDMCPPY",
-R"KIDMCPPY(        return items[len(items) // 2]
+        return items[len(items) // 2]
 
     def anyItem(self):
         return random.choice(self._all())
@@ -1303,7 +1305,8 @@ def read(things, *names):
     return list(zip(*columns)) if items else []
 
 
-_ES_DIGITS = 15     # the significant digits ExtendScript writes a number with (14.000000000000002 is "14", 0.1 + 0.2 "0.3")
+)KIDMCPPY",
+R"KIDMCPPY(_ES_DIGITS = 15     # the significant digits ExtendScript writes a number with (14.000000000000002 is "14", 0.1 + 0.2 "0.3")
 
 
 def _es_number(x):
@@ -1311,8 +1314,7 @@ def _es_number(x):
     # ExtendScript's own answers).
     if x != x:
         return 'NaN'
-)KIDMCPPY",
-R"KIDMCPPY(    if x in (float('inf'), float('-inf')):
+    if x in (float('inf'), float('-inf')):
         return 'Infinity' if x > 0 else '-Infinity'
     if x == 0:
         return '0'
@@ -1504,12 +1506,12 @@ def new_test_document(pages=1, facing=False, width=None, height=None, units='pt'
                                          'textSizeMeasurementUnits': points, 'typographicMeasurementUnits': points,
                                          'strokeMeasurementUnits': points,
                                          'rulerOrigin': __getattr__('RulerOrigin').PAGE_ORIGIN}
-    application = globals().get('app') or __getattr__('app')
+)KIDMCPPY",
+R"KIDMCPPY(    application = globals().get('app') or __getattr__('app')
     document = application.documents.add(bool(window), None, withProperties=properties)
     try:
         document.cjkGridPreferences.showAllLayoutGrids = False      # (an InDesign without CJK may not offer it)
-)KIDMCPPY",
-R"KIDMCPPY(    except (Error, AttributeError):     # (the name itself is absent there - an AttributeError, not InDesign's Error)
+    except (Error, AttributeError):     # (the name itself is absent there - an AttributeError, not InDesign's Error)
         pass
     return document
 
@@ -1757,12 +1759,12 @@ def _error_hint(raised):
         name = raised.name
         words = re.findall(r'[A-Z][a-z]+|[A-Z]+(?![a-z])', name)
         scored = sorted(((sum(1 for word in words if word in one), one) for one in _enumeration_names()), reverse=True)
-        near = [one for score, one in scored if score > 0][:6]
+)KIDMCPPY",
+R"KIDMCPPY(        near = [one for score, one in scored if score > 0][:6]
         if not near:
             return ''
         text = ('[hint] %s is no enumeration of this InDesign - those that share its words: %s. A property takes the one '
-)KIDMCPPY",
-R"KIDMCPPY(                'dom object=<its class> find=<the property> names.' % (name, ', '.join(near)))
+                'dom object=<its class> find=<the property> names.' % (name, ', '.join(near)))
         if 'Orientation' in words or 'Vertical' in words:
             text += " A story's direction, in every language version: story.kesVertical = True."
         return text
@@ -2006,11 +2008,11 @@ def _helper_reaches(text):
         if isinstance(called, ast.Name):
             if called.id in taken or (called.id == 'open' and _helper_opens_to_write(node, 1)):
                 found.add('writes')
-        elif isinstance(called, ast.Attribute):
+)KIDMCPPY",
+R"KIDMCPPY(        elif isinstance(called, ast.Attribute):
             owner = called.value.id if isinstance(called.value, ast.Name) else ''
             if ((owner == 'os' and called.attr in _HELPER_OS) or owner == 'shutil' or called.attr in _HELPER_WRITERS
-)KIDMCPPY",
-R"KIDMCPPY(                    or (called.attr == 'open' and _helper_opens_to_write(node, 1 if owner in _HELPER_OPENERS else 0))):
+                    or (called.attr == 'open' and _helper_opens_to_write(node, 1 if owner in _HELPER_OPENERS else 0))):
                 found.add('writes')
             elif called.attr == 'save':
                 found.add('saves')

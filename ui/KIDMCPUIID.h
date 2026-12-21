@@ -164,7 +164,10 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIMainWindowStartupImpl, kKIDMCPUIPr
 // (2026-12-13, KIDMCPUIRepeatWatch.cpp) ...and its provider and its service.
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIRepeatPaletteServiceProviderImpl, kKIDMCPUIPrefix + 35)
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPUIRepeatPaletteServiceImpl, kKIDMCPUIPrefix + 36)
-// next free ImplementationID: kKIDMCPUIPrefix + 37
+// (2026-12-21, KIDMCPUISwitchMenu.cpp) IDynamicMenu on the action component: the NEW switches' pictures put in step with their
+//  ticks just before MCP Settings or Preferences opens.
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPUISwitchMenuImpl, kKIDMCPUIPrefix + 37)
+// next free ImplementationID: kKIDMCPUIPrefix + 38
 
 // ActionIDs:
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIAboutActionID, kKIDMCPUIPrefix + 0)
@@ -469,7 +472,12 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundSeparatorActionID,	kKIDMCPUIPrefix + 
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundOnceActionID,	kKIDMCPUIPrefix + 172)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundTwiceActionID,	kKIDMCPUIPrefix + 173)
 DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundThreeTimesActionID,	kKIDMCPUIPrefix + 174)
-// next free ActionID: kKIDMCPUIPrefix + 175
+// (2026-12-21) The dynamic item of each of MCP Settings and Preferences: never shown - InDesign shows no dynamic item - and never
+//  chosen; it has InDesign call IDynamicMenu::RebuildMenu just before its sub-menu opens (KIDMCPUISwitchMenu.cpp), as the
+//  placeholder of the SDK's dynamicmenu sample does.
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISettingsPicturesActionID,	kKIDMCPUIPrefix + 175)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUIPreferencesPicturesActionID,	kKIDMCPUIPrefix + 176)
+// next free ActionID: kKIDMCPUIPrefix + 177
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -694,6 +702,10 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUICopySwitchMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUICopySwitchMenuKey"	// (2026-12-18) the key check: no other key
 #define kKIDMCPUIHelperSwitchMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIHelperSwitchMenuKey"	// (2026-12-19) the key check: no other key
 #define kKIDMCPUIHelperListMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIHelperListMenuKey"	// (2026-12-19) the key check: no other key
+// (2026-12-21) The names of the two dynamic items (kKIDMCPUISettingsPicturesActionID) - read only by a script, in app.menuActions.
+//  the key check: no other key for either.
+#define kKIDMCPUISettingsPicturesKey	kKIDMCPUIStringPrefix "kKIDMCPUISettingsPicturesKey"
+#define kKIDMCPUIPreferencesPicturesKey	kKIDMCPUIStringPrefix "kKIDMCPUIPreferencesPicturesKey"
 // (2026-12-19) "Task Start Copies to Keep" - a sub-menu of MCP Settings (A PATH COMPONENT, built translated in KIDMCPUIMenuBar.cpp)
 //  and its items "1" to "10". The key check: no other key for any of the eleven (kKIDMCPUICopiesKeptMenuKey would have
 //  shared kKIDMCPUISampleInksMenuKey's length and character sum).
@@ -957,6 +969,8 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUIPencilToolIconResID	1030	// PNGA / PNGAD at 32, +kHIDPIIconOffset at 64, +kHIDPIIconOffset150 (the toolbox slot)
 #define kKIDMCPUINewMarkIconResID		1050	// (2026-11-16) the NEW mark of a lately added menu item: PNGA / PNGAD at 16, +kHIDPIIconOffset at
 												// 32, +kHIDPIIconOffset150 at 24, SVGA / SVGAD - which items, KIDMCPUINewMark.h
+#define kKIDMCPUINewMarkTickedIconResID	1051	// (2026-12-21) the same mark on a switch that is on: a tick over the tag - a menu draws an
+												// item's picture where it draws the tick (KIDMCPUINewMark.h). The same sizes and kinds
 
 // Initial data format version numbers
 #define kKIDMCPUIFirstMajorFormatNumber  RezLong(1)

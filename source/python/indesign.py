@@ -781,7 +781,9 @@ class _Method:
             for key, value in named.items():
                 if type(value) is str and _ABSOLUTE_PATH.match(value):
                     named[key] = _PathText(value)
-        if self._name == 'exportFile' and not self._collection and params:
+        # Only a document's export reads the range (2026-12-21, the recheck): a page item's JPG or PNG (rectangle.exportFile)
+        # writes that item alone, whatever pageString says - and was refused here as a document's was.
+        if self._name == 'exportFile' and not self._collection and params and self._target._kind == 'Document':
             _check_ranged_export(named.get(params[0]))
         # An argument given as None is not given, as undefined is in ExtendScript: add(None, None, reference).
         record = ('r', tuple((key, _wire(value)) for key, value in named.items() if value is not None))
