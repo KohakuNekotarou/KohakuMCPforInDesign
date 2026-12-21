@@ -1302,12 +1302,22 @@ resource VersionedScriptElementInfo(1)
 				Property{ kKIDMCPOverridesPropertyScriptElement, kReadOnly },
 			}
 		}
+		// What of a table's and a cell's settings is its own (2026-12-21 - KIDMCPOverrides): the Table Styles and Cell Styles panels' "+".
+		Provider
+		{
+			kKIDMCPScriptProviderBoss,
+			{
+				Object{ kTableObjectScriptElement },
+				Object{ kCellObjectScriptElement },
+				Property{ kKIDMCPOverridesPropertyScriptElement, kReadOnly },
+			}
+		}
 		Property
 		{
 			kKIDMCPOverridesPropertyScriptElement,
 			p_KIDMCPOverrides,
 			"kes overrides",				// name -> paragraph.kesOverrides[0] = [text, {pointSize: 14, fillColor: ...}]
-			"What of this text's formatting is its own - the local overrides the Paragraph Styles and Character Styles panels mark with a \"+\": [[text, {property: value, ...}], ...], each run of the text with overrides of its own or of its paragraph, as a Text object, with the overridden properties by the DOM's own names and their values now, as text.properties gives them - so other.properties = run[1] puts the same overrides on other text; [] when it has none. Asked of a Story, its tables' cells and its footnotes are read too, after its own text. styleOverridden says only whether there are any; a script finds which by comparing every property with its styles'. Read from the text's own attribute runs (IAttributeStrand) and the DOM's map from an attribute to its properties; an override no DOM property stands for is not listed. Read-only. Without this plug-in it is undefined.",
+			"What of this text's formatting is its own - the local overrides the Paragraph Styles and Character Styles panels mark with a \"+\": [[text, {property: value, ...}], ...], each run of the text with overrides of its own or of its paragraph, as a Text object, with the overridden properties by the DOM's own names and their values now, as text.properties gives them - so other.properties = run[1] puts the same overrides on other text; [] when it has none. Asked of a Story, its tables' cells and its footnotes are read too, after its own text. Asked of a Table or a Cell: [[object, {property: value, ...}], ...] for the table's own settings and each row, column and cell with settings of its own against its table style and cell styles (the Table Styles and Cell Styles panels' \"+\": fill, insets, edge strokes...), the object being that Table, Row, Column or Cell; its text's are text's. styleOverridden says only whether there are any; a script finds which by comparing every property with its styles'. Read from the text's own attribute runs (IAttributeStrand) and the DOM's map from an attribute to its properties; an override no DOM property stands for is not listed. Read-only. Without this plug-in it is undefined.",
 			VariableArrayType( kVariableLength ){ VariableArrayType( 2 ){ ObjectType( kTextObjectScriptElement ), RecordType( kTextObjectScriptElement ) } },
 			{}
 			kNoAttributeClass,
@@ -4930,6 +4940,16 @@ resource VersionedScriptElementInfo(2)
 				Object{ kTextObjectScriptElement },
 				Object{ kTextStyleRangeObjectScriptElement },
 				Property{ kKIDMCPRunInStylesPropertyScriptElement, kReadOnly },
+				Property{ kKIDMCPOverridesPropertyScriptElement, kReadOnly },
+			}
+		}
+		// A table's and a cell's settings go into IDML as InDesign writes them; which of them are its own is the styles' business (2026-12-21).
+		Provider
+		{
+			kNotSupported,
+			{
+				Object{ kTableObjectScriptElement },
+				Object{ kCellObjectScriptElement },
 				Property{ kKIDMCPOverridesPropertyScriptElement, kReadOnly },
 			}
 		}

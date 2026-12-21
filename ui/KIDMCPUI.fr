@@ -335,6 +335,8 @@ resource FactoryList (kSDKDefFactoryListResourceID)
 #define kKIDMCPUIPreferencesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUIPreferencesMenuKey
 // Task Start Copies to Keep (2026-12-19): a sub-menu of MCP Settings - the numbers 1 to 10 stand in it.
 #define kKIDMCPUICopiesKeptPath	kKIDMCPUISettingsPath kSDKDefDelimitMenuPath kKIDMCPUICopiesToKeepMenuKey
+// Sound When a Job Ends (2026-12-21): a sub-menu of MCP Settings - the voices and the times stand in it.
+#define kKIDMCPUIJobSoundPath	kKIDMCPUISettingsPath kSDKDefDelimitMenuPath kKIDMCPUIJobSoundMenuKey
 
 // The ExtendScript Samples sub-menu's paths (2026-11-07): under the column, and its two sub-menus under it.
 #define kKIDMCPUISamplesPath	kKIDMCPUIMenuBarPath kSDKDefDelimitMenuPath kKIDMCPUISamplesMenuKey

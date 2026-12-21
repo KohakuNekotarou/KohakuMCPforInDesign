@@ -165,9 +165,9 @@ using KIDMCPUIRepeat::IsMinedForState;
 
 /** Which of this server's OWN menu items may be fired through invoke_action.
 
-	AN ALLOW-LIST, AND THE DEFAULT IS NO. The two items that must never be fired from here are
-	the HTTP door (it would end the caller's own connection) and Start Task Now (by design:
-	the starting point is taken by a person or by a script, never by the MCP client). Everything
+	AN ALLOW-LIST, AND THE DEFAULT IS NO. The item that must never be fired from here is the
+	HTTP door (it would end the caller's own connection); Start Task Now was the second until it
+	was retired on 2026-12-20. Everything
 	else is refused too - not because it is dangerous, but because a menu item added a year from
 	now would otherwise be firable before anybody asked whether it should be.
 	=> Adding an id here is a decision. Forgetting to add one costs a refusal that says why, which
@@ -197,6 +197,7 @@ std::string ReasonOwnActionRefused(int32 id)
 			   "the door this call arrived through, so the answer could never reach you, and only "
 			   "a person at the keyboard could reopen it. Ask the user to use the KMCP menu.";
 
+	// (Start Task Now's own refusal stood here until its item was retired on 2026-12-20.)
 
 	// (2026-11-10) Not listed as fireable, and not refused for good either: fired from here it would put up the alert a
 	//  person's click gets, and a script turns it with nothing said (KIDMCPUIActionComponent::DoPrintPencil).
@@ -439,11 +440,8 @@ bool KIDMCPUIActionQuery::Invoke(int32 actionId, int32 want, std::string& out)
 	//      call would answer on, so the caller sees a request that never comes back - the exact
 	//      symptom this plug-in exists to make impossible, caused by the plug-in itself. And it
 	//      cannot be undone from here: only a person at the keyboard can reopen it.
-	//   2. START TASK NOW (kKIDMCPUIStartTaskActionID). A RULE OF THE DESIGN, NOT A TECHNICAL LIMIT: the
-	//      task's starting point is taken by a PERSON (this menu item) or by a script
-	//      (app.kesTaskStart()), never by the MCP client.
-	//      Nothing would break if it were fired - which is exactly why the refusal has to be
-	//      deliberate rather than a side effect.
+	//   2. (START TASK NOW, kKIDMCPUIStartTaskActionID, until 2026-12-20: refused by a rule of the design. The item is
+	//      retired - a call takes its document's task start itself - and its number with it.)
 	//
 	// THE BAND USED TO BE REFUSED WHOLE, AND THE COMMENT SAID "nothing in this band is worth
 	//  firing from a script anyway". That stopped being true on 2026-09-04, when

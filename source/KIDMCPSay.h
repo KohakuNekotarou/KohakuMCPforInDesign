@@ -73,6 +73,7 @@ namespace KIDMCPSay
 	private:
 		Mode			fWasMode;
 		unsigned long	fWasCaller;
+		Mode			fWasAnswerMode;
 	};
 
 	/** An explanation: said in full the first time, left out after. Known by its own text - two texts that differ are two
@@ -84,6 +85,19 @@ namespace KIDMCPSay
 
 	/** An explanation known by a name, for a text that varies (a count, a path in it) and is still one explanation. */
 	std::string OnceAs(const char* name, const std::string& full, const std::string& brief = std::string());
+
+	/** Once() and OnceAs() for a line kept while a script of the request runs, to be said in the request's answer after it -
+		where Once() wraps nothing (what the script is handed carries no mark: KIDMCPRunScript's and the Python's run stand
+		outside). Wraps whenever a request of the door is answered on this thread; outside one, the text as it is.
+		Only for a line the answer alone takes (KIDMCPTaskGate's kept lines) - never for one a script, a menu or a file is
+		handed. (2026-12-21: a task start's copy, a job over several documents and a document taken back under the open
+		request were said in full at each start a script's write took - 26, 7 and 18 times in one session.) */
+	std::string InAnswer(const std::string& full, const std::string& brief = std::string());
+	std::string InAnswerAs(const char* name, const std::string& full, const std::string& brief = std::string());
+
+	/** text with its first occurrence of sentence wrapped by InAnswer() - text as it is when the sentence is not in it, or when
+		that occurrence is wrapped already (it was written where Once() wraps). */
+	std::string InAnswerWhere(const std::string& text, const std::string& sentence, const std::string& brief = std::string());
 
 	/** What a model cannot use and a test still reads - a class id in hexadecimal, a count of nought: a caller reads the
 		brief form (often nothing) each time, and only one told everything reads the full one. */

@@ -189,10 +189,11 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIInputSwitchActionID, kKIDMCPUIPrefix + 3)
 //  between a database copy and undo/redo as verify's "before". The undo/redo route is gone and
 //  the copy is the only route, so the menu went. RETIRED, NOT FREE - a keyboard shortcut set or a
 //  script that still names the numbers must not find something else behind them.
-/** Moves the task-start copy to now - "the task starts here", said by the person at the keyboard
-	(2026-09-02). Greyed without a front document: the copy is of one. See IKIDMCPTaskControl.h.
-	= 2012934 (2009222 until 2026-11-06). */
-DECLARE_PMID(kActionIDSpace, kKIDMCPUIStartTaskActionID, kKIDMCPUIPrefix + 6)
+// kKIDMCPUIPrefix + 6 WAS kKIDMCPUIStartTaskActionID (2026-09-02 to 2026-12-20, ActionID 2012934 - 2009222 until 2026-11-06):
+//  Start Task Now, "Clear Task Start (document, time)" while the active document held a task start. Retired on 2026-12-20: a
+//  call takes its document's start in front of its first write and asks when the request changes, so the person had nothing
+//  to press; and Clear Task Start let the AI's start go unasked, with what task_diff compares against. A script takes one with
+//  doc.kesTaskStart() and lets it go with doc.kesTaskEnd(). RETIRED, NOT FREE.
 // kKIDMCPUIPrefix + 7 WAS kKIDMCPUICompareWithKcmActionID (2026-09-02 to 2026-10-12, ActionID
 //  2009223 - 2012935 in this band): "Compare with another plug-in" - the front document's task-start copy lent to
 //  another plug-in as the Source of its comparison. Retired on 2026-10-12. RETIRED, NOT FREE.
@@ -454,7 +455,21 @@ DECLARE_PMID(kActionIDSpace, kKIDMCPUIHelperSwitchActionID,	kKIDMCPUIPrefix + 16
 	which client, how often it ran - and where the files and their list are, a button away from Explorer. Anyone's: it turns
 	nothing. */
 DECLARE_PMID(kActionIDSpace, kKIDMCPUIHelperListActionID,	kKIDMCPUIPrefix + 164)
-// next free ActionID: kKIDMCPUIPrefix + 165
+/** Sound When a Job Ends (2026-12-21), a sub-menu of MCP Settings: the sound this PC makes when task_diff lets a job go
+	(IKIDMCPSoundSwitch.h) - the voices, a separator, the times; the ticks on the voice and the times chosen. IN ROWS: the
+	voice is the ID less the first (0 None to 5 Windows Sound), the times the ID less Once's, plus one. A person's - a
+	script's invoke is refused, and the door's own press. */
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundNoneActionID,	kKIDMCPUIPrefix + 165)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundChimeActionID,	kKIDMCPUIPrefix + 166)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundBellsActionID,	kKIDMCPUIPrefix + 167)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundGlassActionID,	kKIDMCPUIPrefix + 168)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundIronActionID,	kKIDMCPUIPrefix + 169)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundWindowsActionID,	kKIDMCPUIPrefix + 170)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundSeparatorActionID,	kKIDMCPUIPrefix + 171)	// a separator: nothing registers it
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundOnceActionID,	kKIDMCPUIPrefix + 172)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundTwiceActionID,	kKIDMCPUIPrefix + 173)
+DECLARE_PMID(kActionIDSpace, kKIDMCPUISoundThreeTimesActionID,	kKIDMCPUIPrefix + 174)
+// next free ActionID: kKIDMCPUIPrefix + 175
 
 // WidgetIDs:
 // kKIDMCPUIPrefix + 0 and + 1 (WidgetIDSpace) were the console dialog and its body, removed 2026-09-02.
@@ -499,9 +514,9 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // places on the first rebuild. But the LIST of items is written twice too, and nothing ties those
 // together: two items were in the .fr and not in the rebuild from 2026-09-04 to 2026-10-12.
 #define kKIDMCPUINewVersionMenuItemPosition	0.5	// (2026-12-16) above all, while a newer release is known - added by the rebuild alone
-#define kKIDMCPUIStartTaskMenuItemPosition	1.0	// first: the one a person reaches for most (the console item's old slot)
+// (1.0 was Start Task Now, 2026-09-02 to 2026-12-20 - retired with its ActionID.)
 // (1.1 and 1.2 were Undo to Task Start / Redo to Task End, 2026-11-05 to 2026-11-08 - retired with their ActionIDs.)
-#define kKIDMCPUIHistoryTaskStartMenuItemPosition	1.1	// (2026-11-08) under Start Task Now: back (or forward) to its step in History
+#define kKIDMCPUIHistoryTaskStartMenuItemPosition	1.1	// (2026-11-08) first since 2026-12-20: back (or forward) to the task start
 #define kKIDMCPUIHistoryRedoAllMenuItemPosition		1.2	// (2026-11-09) and every step of the redo side redone
 #define kKIDMCPUITakeBackJobMenuItemPosition		1.15	// (2026-12-19) every document of the job back to its own task start
 #define kKIDMCPUICommandLogMenuItemPosition	1.6	// (2026-11-08) the log of the job and everything else - with the task's items
@@ -525,7 +540,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // MCP HTTP SERVER STANDS FIRST - the one item that is not placed by its name: the door is what the menu is for.
 #define kKIDMCPUIHttpServerMenuItemPosition	2.0
 // (2.5 was Open MCP HTTP Server at Startup's slot, off the menu on 2026-11-06 - the door's item keeps its state.)
-// AFTER THE DOOR, IN THE ALPHABETICAL ORDER OF THE NAMES THE MENU SHOWS: Allow..., Let..., Print..., Save..., Task Start...
+// AFTER THE DOOR, IN THE ALPHABETICAL ORDER OF THE NAMES THE MENU SHOWS: Allow..., Let..., Print..., Save..., Sound..., Task Start...
 //  A new item goes where its name puts it.
 #define kKIDMCPUIInputSwitchMenuItemPosition	3.0	// Allow Keyboard and Mouse Input
 #define kKIDMCPUIHelperSwitchMenuItemPosition	3.2	// (2026-12-19) Let the AI Keep Helper Scripts - by name, after Allow Keyboard and Mouse Input
@@ -533,6 +548,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUIPrintPencilMenuItemPosition	3.5	// (2026-11-10) the marks into print and PDF - the one of the six that is not kept
 #define kKIDMCPUICopySwitchMenuItemPosition	3.6	// (2026-12-18) a copy of each document at each task start - by name, before Save Debug Info
 #define kKIDMCPUIFileSwitchMenuItemPosition	3.7	// (2026-11-07) files of this plug-in's own on the PC
+#define kKIDMCPUIJobSoundMenuPosition		3.75	// (2026-12-21) Sound When a Job Ends, a sub-menu - by name, after Save Debug Info; voices at 1 to 6, the separator 7, times 8 to 10
 #define kKIDMCPUICopiesKeptMenuPosition		3.8	// (2026-12-19) Task Start Copies to Keep, a sub-menu - last by name; its ten items stand at 1 to 10
 // (1.8 on the column was Remember KIDMCP Dialogs' from 2026-11-18 to 2026-12-18 - under Preferences since, above; 1.7 was the
 //  Last Action sub-menu's, 2026-11-17 to 2026-12-13.)
@@ -667,7 +683,7 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 // kKIDMCPUIPluginsMenuKey stood here: the console item's label (the product's name). Removed
 //  2026-09-02 with the console. The lesson its comment carried survives in one line: a MenuDef path
 //  names the menu that HOLDS the item; the item's own name comes from the ActionDef's string.
-#define kKIDMCPUIStartTaskMenuKey		kKIDMCPUIStringPrefix "kKIDMCPUIStartTaskMenuKey"
+// (kKIDMCPUIStartTaskMenuKey - "Start Task Now" - stood here, 2026-09-02 to 2026-12-20.)
 // (kKIDMCPUIUndoJobMenuKey / kKIDMCPUIRedoJobMenuKey - "Undo to Task Start" / "Redo to Task End" - stood here, 2026-11-05 to 2026-11-08.)
 // (kKIDMCPUICopyTextMenuKey went with its item on 2026-09-03, kKIDMCPUICompareWithKcmMenuKey on 2026-10-12, and
 //  kKIDMCPUICopyFromOriginMenuKey, kKIDMCPUICopyDeletedMenuKey and kKIDMCPUIHttpAtStartupMenuKey on 2026-11-06; a string
@@ -692,6 +708,18 @@ DECLARE_PMID(kWidgetIDSpace, kKIDMCPUILogLineWidgetID,      kKIDMCPUIPrefix + 22
 #define kKIDMCPUICopiesKept8MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept8MenuKey"
 #define kKIDMCPUICopiesKept9MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept9MenuKey"
 #define kKIDMCPUICopiesKept10MenuKey	kKIDMCPUIStringPrefix "kKIDMCPUICopiesKept10MenuKey"
+// (2026-12-21) "Sound When a Job Ends" - a sub-menu of MCP Settings (A PATH COMPONENT, built translated in KIDMCPUIMenuBar.cpp),
+//  its six voices and its three times. The key check: no other key for any of the ten.
+#define kKIDMCPUIJobSoundMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUIJobSoundMenuKey"
+#define kKIDMCPUISoundNoneMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundNoneMenuKey"
+#define kKIDMCPUISoundChimeMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundChimeMenuKey"
+#define kKIDMCPUISoundBellsMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundBellsMenuKey"
+#define kKIDMCPUISoundGlassMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundGlassMenuKey"
+#define kKIDMCPUISoundIronMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundIronMenuKey"
+#define kKIDMCPUISoundWindowsMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundWindowsMenuKey"
+#define kKIDMCPUISoundOnceMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundOnceMenuKey"
+#define kKIDMCPUISoundTwiceMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundTwiceMenuKey"
+#define kKIDMCPUISoundThreeTimesMenuKey	kKIDMCPUIStringPrefix "kKIDMCPUISoundThreeTimesMenuKey"
 // (2026-11-24) The door's first alert: the button that copies the line registering an MCP client (KIDMCPDoorPass.h). Its length
 //  and character sum are no other own key's (the key check).
 #define kKIDMCPUICopyConnectLineKey		kKIDMCPUIStringPrefix "kKIDMCPUICopyConnectLineKey"

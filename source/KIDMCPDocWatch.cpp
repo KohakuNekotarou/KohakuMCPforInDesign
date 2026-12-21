@@ -24,6 +24,11 @@
 #include "IDocument.h"
 #include "IDocumentList.h"
 #include "IDocumentSignalData.h"		// the document six
+#include "IBook.h"						// IsModified / GetBookFileSpec - a book's records of its chapters (2026-12-21)
+#include "IBookContent.h"				// GetModTime - the record a chapter's close writes into its open book
+#include "IBookContentMgr.h"			// FindContentByName - the chapter of a book a closing document is
+#include "IBookManager.h"				// the open books
+#include "IDTime.h"
 #include "IExportProviderSignalData.h"	// the export three: document, file AND format
 #include "ISession.h"
 #include "IURIUtils.h"					// URIToIDFile - the export's file, from the URI the signal carries
@@ -46,6 +51,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <map>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -126,6 +132,8 @@ IDataBase* DataBaseFrom(ISignalMgr* signalMgr)
 
 	return data->GetDocument().GetDataBase();
 }
+
+
 
 
 } // anonymous namespace
@@ -345,3 +353,4 @@ bool DocumentsChangedSince(size_t sinceMark)
 }
 
 } // namespace KIDMCPDocWatch
+

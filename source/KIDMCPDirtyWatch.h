@@ -296,6 +296,7 @@ namespace KIDMCPDirtyWatch
 		ScriptWindow& operator=(const ScriptWindow&);
 
 		bool				fArmed;
+		bool				fSidesOnly;		// no document in front as it opened: the others alone were watched (2026-12-21)
 		bool				fClosed;
 		bool				fForeign;
 		uint32				fBlocking;

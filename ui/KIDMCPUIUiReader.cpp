@@ -2612,8 +2612,9 @@ bool KIDMCPUIUiReader::Canvas(std::string& out)
 	if (view == nil)
 	{
 		out = "no layout view is in front, so nothing on screen has canvas coordinates. A story "
-			  "editor in front, or no document open at all, both arrive here. Open a document and "
-			  "bring a layout window forward.";
+			  "editor in front, or no document open at all, both arrive here. Open a document, or bring "
+			  "its layout window forward: document action=activate name=<the document> (layout_windows "
+			  "action=show when it is minimised).";
 		return false;
 	}
 
@@ -5379,7 +5380,7 @@ bool KIDMCPUIUiReader::FrontViewPlace(std::string& handle, int32& left, int32& t
 	if (view == nil || doc == nil)
 	{
 		why = "no layout view is in front - a story editor in front, or no document open, both arrive here. Bring a layout "
-			  "window forward (layout_windows).";
+			  "window forward: document action=activate name=<the document> (layout_windows action=show when it is minimised).";
 		return false;
 	}
 	if (!ScreenRectOf(view, left, top, right, bottom) || right <= left || bottom <= top)

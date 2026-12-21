@@ -623,6 +623,112 @@ std::string AttributeNote(const ScriptInfo::PropertyScriptElement* property)
 	       the methods, events and children were never seen at all (measured 2026-09-02, three
 	       objects in a row). A complete list of names beats a detailed list of the first
 	       seventy-five. */
+/** THE SETTINGS AN OBJECT IS MADE WITH, KEPT ON ANOTHER OBJECT (2026-12-21, the second benchmark's request 9). object=Index
+	find=generate showed generate() alone; the book-wide switch - IndexOptions.includeBookDocuments, reached as
+	document.indexGenerationOptions - stood on no row of it, and the caller pressed InDesign's Generate Index dialog instead of setting
+	one property. A Preference named this object's name and one word for settings (IndexOptions for Index, StoryPreference for Story)
+	is named in one line, with the properties that reach it and its members' names. */
+std::string SettingsElsewhere(IScriptInfoManager* info,
+							  IScriptManager* manager,
+							  const ScriptInfo::RequestContext& context,
+							  const ScriptInfo::ObjectScriptElement* object)
+{
+	static const char* const kWords[] = { "Options", "Option", "Preferences", "Preference", "Settings", "Setting" };
+	const auto endsWithWord = [](const std::string& name, bool caseless) -> bool
+	{
+		for (size_t w = 0; w < sizeof(kWords) / sizeof(kWords[0]); ++w)
+		{
+			const std::string word(kWords[w]);
+			if (name.size() < word.size())
+				continue;
+			const std::string tail = name.substr(name.size() - word.size());
+			if (caseless ? (Lowered(tail) == Lowered(word)) : (tail == word))
+				return true;
+		}
+		return false;
+	};
+	const std::string own = FormattedName(object, context, kObjectElement);
+	if (info == nil || own.empty())
+		return std::string();
+
+	std::vector<const ScriptInfo::ObjectScriptElement*> kept;
+	for (ScriptInfo::ObjectElementIterator it = info->Objects(); it.current() != it.end(); ++it)
+	{
+		const ScriptInfo::ObjectScriptElement* candidate = it;
+		if (candidate == nil || candidate == object)
+			continue;
+		const std::string name = FormattedName(candidate, context, kObjectElement);
+		if (name.size() <= own.size() || name.compare(0, own.size(), own) != 0
+			|| std::isupper(static_cast<unsigned char>(name[own.size()])) == 0)
+			continue;
+		bool isWord = false;
+		for (size_t w = 0; w < sizeof(kWords) / sizeof(kWords[0]) && !isWord; ++w)
+			isWord = (name.substr(own.size()) == kWords[w]);
+		if (!isWord)
+			continue;
+		bool preference = false;
+		int32 depth = 0;
+		for (const ScriptInfo::ObjectScriptElement* base = candidate->FindBaseObject();
+			 base != nil && depth < 16 && !preference; base = base->FindBaseObject(), ++depth)
+			preference = (FormattedName(base, context, kObjectElement) == "Preference");
+		if (preference)
+			kept.push_back(candidate);
+	}
+	if (kept.empty())
+		return std::string();
+
+	std::ostringstream o;
+	for (size_t k = 0; k < kept.size(); ++k)
+	{
+		const std::string settings = FormattedName(kept[k], context, kObjectElement);
+		// Where a script reaches it: a property whose type is this object (only names that end in a settings word are typed -
+		// the whole DOM's properties would be thousands of type renderings).
+		std::vector<std::string> reached;
+		for (ScriptInfo::ObjectElementIterator it = info->Objects(); it.current() != it.end() && reached.size() < 4; ++it)
+		{
+			const ScriptInfo::ObjectScriptElement* holder = it;
+			if (holder == nil)
+				continue;
+			for (ScriptInfo::PropertyProviderIterator pit = holder->Properties(kFalse); pit.current() != pit.end(); ++pit)
+			{
+				const ScriptInfo::PropertyScriptElement* property = pit->Element();
+				if (property == nil)
+					continue;
+				const std::string propertyName = FormattedName(property, context, kPropertyElement);
+				if (!endsWithWord(propertyName, true))
+					continue;
+				const std::string type = TypeName(manager, context, property->GetStorageType(holder), holder);
+				if (type == settings || type.compare(0, settings.size() + 1, settings + " ") == 0)
+				{
+					reached.push_back(FormattedName(holder, context, kObjectElement) + "." + propertyName);
+					break;
+				}
+			}
+		}
+		std::vector<std::string> members;
+		for (ScriptInfo::PropertyProviderIterator pit = kept[k]->Properties(kFalse); pit.current() != pit.end(); ++pit)
+			if (pit->Element() != nil)
+				members.push_back(FormattedName(pit->Element(), context, kPropertyElement));
+		o << "  SETTINGS IT IS MADE WITH, KEPT ON ANOTHER OBJECT: " << settings;
+		if (!reached.empty())
+		{
+			o << " (reached as ";
+			for (size_t r = 0; r < reached.size(); ++r)
+				o << (r == 0 ? "" : ", ") << reached[r];
+			o << ")";
+		}
+		o << " - " << members.size() << " properties";
+		const size_t most = 30;
+		for (size_t m = 0; m < members.size() && m < most; ++m)
+			o << (m == 0 ? ": " : ", ") << members[m];
+		if (members.size() > most)
+			o << ", ...";
+		o << ". dom object=" << settings << " says each.\n";
+	}
+	return o.str();
+}
+
+
 bool DescribeObject(IScriptInfoManager* info,
 					IScriptManager* manager,
 					const ScriptInfo::RequestContext& context,
@@ -834,6 +940,7 @@ bool DescribeObject(IScriptInfoManager* info,
 			chain += (chain.empty() ? std::string() : std::string(" > ")) + FormattedName(base, context, kObjectElement);
 		o << "  based on: " << (chain.empty() ? std::string("no other object") : chain) << "\n";
 	}
+	o << SettingsElsewhere(info, manager, context, object);
 
 	// Properties. iterateBaseObjects = kTrue: what a caller can write, not what this level
 	// happens to declare.

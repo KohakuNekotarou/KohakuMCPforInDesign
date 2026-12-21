@@ -1,4 +1,4 @@
-//========================================================================================
+﻿//========================================================================================
 //
 //  KIDMCPOverrides.h - text / story .kesOverrides (2026-11-08): what of a text's formatting is its own - the local overrides the
 //  Paragraph Styles and Character Styles panels mark with a "+" - by the DOM's own names and values.
@@ -28,7 +28,9 @@ namespace KIDMCPOverrides
 {
 	/** text / story .kesOverrides, read-only: [[text, {property: value, ...}], ...] - each run of the text with local overrides (its
 		own and its paragraph's), as a Text object, with the overridden properties by the DOM's names and their values now, as
-		text.properties gives them; [] when the text has none. An override with no DOM property of its own is not listed. */
+		text.properties gives them; [] when the text has none. An override with no DOM property of its own is not listed.
+		Of a Table or a Cell (2026-12-21): [[object, {property: value, ...}], ...] - the table's own settings, each row's, column's and
+		cell's against the table style and the cell styles (edge strokes included), the objects being the Table, Row, Column or Cell. */
 	ErrorCode Get(IScriptRequestData* data, IScript* script, std::string& why);
 }
 

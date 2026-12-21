@@ -629,11 +629,19 @@ class _Object:
             raise AttributeError("%s.%s is a %s and cannot be set" % (self._kind, name, 'method' if entry[0] == 'm' else 'collection'))
         if not entry[1]:
             raise AttributeError('%s.%s is read-only' % (self._kind, name))
+        ranged = name == 'pageString' and self._kind in _RANGED_EXPORTS
+        if ranged and self._kind not in _ranged_found:
+            _ranged_found[self._kind] = str(getattr(self, 'pageString'))
         try:
             _ask_of(self, name, ('s', 'set'), _wire(self), ('s', name), _wire(value))
         except Error as error:
             error.hint = _set_hint(self, name, value, error)
             raise
+        if ranged:
+            if value and str(value) != _ranged_found.get(self._kind):
+                _ranged_pages[self._kind] = str(value)
+            else:
+                _ranged_pages.pop(self._kind, None)
 
     def __eq__(self, other):
         return isinstance(other, _Object) and self._spec is not None and other._spec == self._spec
@@ -688,6 +696,54 @@ def _made(kind, base):
         return base             # a name Python takes for no class's
 
 
+# AN IMAGE EXPORT THAT WOULD WRITE EVERY PAGE, STOPPED BEFORE IT WRITES (2026-12-21, the third benchmark, three runs in a row): a
+# script set app.jpegExportPreferences.pageString to one page and exported in a loop, page by page - with jpegExportRange left
+# EXPORT_ALL, InDesign leaves pageString unread and every export writes every page: 63 and 64 files where 8 were asked for, the
+# answer's hint (KIDMCPDocWatch) coming only after. A pageString a script set is its intent; an export of that format while the
+# range is still EXPORT_ALL is refused before anything is written, with the one line that fixes it. A pageString left from
+# before (the person's, or a script's of another run) is not an intent, and is not asked about; nor is one set back to what
+# the run found (a script that restores the person's settings).
+_RANGED_EXPORTS = {
+    'JPEGExportPreference': ('jpegExportPreferences', 'jpegExportRange', ('JPG', 'JPEG')),
+    'PNGExportPreference': ('pngExportPreferences', 'pngExportRange', ('PNG_FORMAT', 'PNG')),
+}
+_ranged_pages = {}      # the preference's class -> the pageString a script set, until that format is exported
+_ranged_found = {}      # the preference's class -> the pageString the run found before its first set (a set back to it is no intent)
+
+
+def _new_run():
+    """A run begins (_kidmcp_names' _begin): what an earlier run set is not this one's intent."""
+    _ranged_pages.clear()
+    _ranged_found.clear()
+
+
+def _check_ranged_export(fmt):
+    if isinstance(fmt, _Enumerator):
+        word = fmt.name
+    elif isinstance(fmt, str):
+        word = fmt.strip().upper()
+    else:
+        return
+    for kind, (prefs, range_name, words) in _RANGED_EXPORTS.items():
+        if word not in words:
+            continue
+        pages = _ranged_pages.get(kind)
+        if not pages:
+            return
+        application = globals().get('app') or __getattr__('app')
+        if getattr(getattr(application, prefs), range_name).name != 'EXPORT_ALL':
+            _ranged_pages.pop(kind, None)       # the range reads pageString: the export goes ahead as asked
+            return
+        raise Error(0, "NOT EXPORTED - nothing was written: app.%s.pageString is '%s', which this script set, but %s is "
+                       "EXPORT_ALL, and then InDesign writes EVERY page and reads no pageString (each export one file a page). "
+                       "For those pages: app.%s.%s = ExportRangeOrAllPages.EXPORT_RANGE first. For every page: pageString = ''."
+                    % (prefs, pages, range_name, prefs, range_name))
+
+
+# A path of this PC as text: C:\..., C:/..., or \\server\share (_Method: relink).
+_ABSOLUTE_PATH = re.compile(r'^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])')
+
+
 class _Method:
     """A method of an object, or of one of its collections (add), ready to be called."""
 
@@ -716,7 +772,8 @@ class _Method:
         extra = {}
         for key, value in kwargs.items():
             if key in named:
-                raise TypeError("%s() got its argument '%s' twice" % (where, key))
+)KIDMCPPY",
+R"KIDMCPPY(                raise TypeError("%s() got its argument '%s' twice" % (where, key))
             if key in params:
                 named[key] = value
             elif 'withProperties' in params:
@@ -738,6 +795,16 @@ class _Method:
         # property's own ID and marks the request as carrying them, and InDesign gives them to the object as it makes it
         # (measured 2026-11-14: a table added with columnCount=3 is three columns wide from the start, as in ExtendScript -
         # set after the making, a default table lost a column and stayed narrower).
+        # link.relink('C:/pictures/a.tif') (2026-12-20, a walkthrough): the DOM takes File or String there and reads a string as a
+        # URI - a path of this PC as text was refused "Cannot create the link resource from the given URI" (ExtendScript's too),
+        # and pathlib.Path(...) or File(...) went through. A str that is an absolute path of this PC - a drive letter, or
+        # \\server\share - goes as the file it names; a URI (file:///..., http://...) stays the str it is.
+        if self._name == 'relink' and not self._collection:
+            for key, value in named.items():
+                if type(value) is str and _ABSOLUTE_PATH.match(value):
+                    named[key] = _PathText(value)
+        if self._name == 'exportFile' and not self._collection and params:
+            _check_ranged_export(named.get(params[0]))
         # An argument given as None is not given, as undefined is in ExtendScript: add(None, None, reference).
         record = ('r', tuple((key, _wire(value)) for key, value in named.items() if value is not None))
         if self._collection:
@@ -773,8 +840,7 @@ class _Collection:
         # How many it holds, when the collection itself can still be asked; the refusal it was asked about otherwise.
         try:
             return len(self)
-)KIDMCPPY",
-R"KIDMCPPY(        except Error:
+        except Error:
             raise error from None
 
     def __len__(self):
@@ -987,7 +1053,8 @@ class _Collections:
 
     def middleItem(self):
         items = self._all()
-        return items[len(items) // 2]
+)KIDMCPPY",
+R"KIDMCPPY(        return items[len(items) // 2]
 
     def anyItem(self):
         return random.choice(self._all())
@@ -1066,8 +1133,7 @@ class _Many:
             table = _table(kind)
             entry = table.get(name)
             if entry is None:
-)KIDMCPPY",
-R"KIDMCPPY(                raise AttributeError("%s has no '%s'%s" % (kind, name, _hint(kind, name, table)))
+                raise AttributeError("%s has no '%s'%s" % (kind, name, _hint(kind, name, table)))
             if found is None:
                 found = (kind, entry)
             elif entry[0] != found[1][0]:
@@ -1245,7 +1311,8 @@ def _es_number(x):
     # ExtendScript's own answers).
     if x != x:
         return 'NaN'
-    if x in (float('inf'), float('-inf')):
+)KIDMCPPY",
+R"KIDMCPPY(    if x in (float('inf'), float('-inf')):
         return 'Infinity' if x > 0 else '-Infinity'
     if x == 0:
         return '0'
@@ -1320,8 +1387,7 @@ def _unit(unit):
 
 def convert(value, from_unit=None, to_unit='pt'):
     """indesign.convert(10, 'mm') - a length in points, or in to_unit: convert(10, 'mm', 'in'). The units are InDesign's,
-)KIDMCPPY",
-R"KIDMCPPY(    converted as InDesign converts them: pt, p (picas), in, mm, cm, c (ciceros), ag (agates), q, ha (H), px, apt (American
+    converted as InDesign converts them: pt, p (picas), in, mm, cm, c (ciceros), ag (agates), q, ha (H), px, apt (American
     points), bai, mil, u - or a MeasurementUnits value. The value can carry its unit, as a measurement field takes it:
     convert('10mm'), convert('1p6') (1 pica 6 points: 18), convert('2.5in', to_unit='mm')."""
     if isinstance(value, str):
@@ -1442,7 +1508,8 @@ def new_test_document(pages=1, facing=False, width=None, height=None, units='pt'
     document = application.documents.add(bool(window), None, withProperties=properties)
     try:
         document.cjkGridPreferences.showAllLayoutGrids = False      # (an InDesign without CJK may not offer it)
-    except (Error, AttributeError):     # (the name itself is absent there - an AttributeError, not InDesign's Error)
+)KIDMCPPY",
+R"KIDMCPPY(    except (Error, AttributeError):     # (the name itself is absent there - an AttributeError, not InDesign's Error)
         pass
     return document
 
@@ -1519,8 +1586,7 @@ def _do_function(method, args, kwargs):
     function = named['script']
     given = named.get('withArguments')
     given = () if given is None else given
-)KIDMCPPY",
-R"KIDMCPPY(    if not isinstance(given, (list, tuple)):
+    if not isinstance(given, (list, tuple)):
         raise TypeError('app.doScript(): withArguments is a list of what the function is called with')
     record = [('script', ('c', 0)), ('language', _wire(__getattr__('ScriptLanguage').KES_PYTHON))]
     for key in ('undoMode', 'undoName'):
@@ -1695,7 +1761,8 @@ def _error_hint(raised):
         if not near:
             return ''
         text = ('[hint] %s is no enumeration of this InDesign - those that share its words: %s. A property takes the one '
-                'dom object=<its class> find=<the property> names.' % (name, ', '.join(near)))
+)KIDMCPPY",
+R"KIDMCPPY(                'dom object=<its class> find=<the property> names.' % (name, ', '.join(near)))
         if 'Orientation' in words or 'Vertical' in words:
             text += " A story's direction, in every language version: story.kesVertical = True."
         return text
@@ -1777,8 +1844,7 @@ def _names():
 _HELPER_NAME = re.compile(r'[a-z][a-z0-9_]{0,39}\Z')
 _HELPER_BYTES = 64 * 1024
 # Windows' device names: no file is named so there, whatever follows the dot.
-)KIDMCPPY",
-R"KIDMCPPY(_HELPER_DEVICES = frozenset(('con', 'prn', 'aux', 'nul') + tuple('com%d' % n for n in range(10))
+_HELPER_DEVICES = frozenset(('con', 'prn', 'aux', 'nul') + tuple('com%d' % n for n in range(10))
                             + tuple('lpt%d' % n for n in range(10)))
 _HELPER_SHAPE = ('A helper file holds only what does nothing as it loads - imports, def, class, and names bound to '
                  'literals: put the rest inside the function')
@@ -1943,7 +2009,8 @@ def _helper_reaches(text):
         elif isinstance(called, ast.Attribute):
             owner = called.value.id if isinstance(called.value, ast.Name) else ''
             if ((owner == 'os' and called.attr in _HELPER_OS) or owner == 'shutil' or called.attr in _HELPER_WRITERS
-                    or (called.attr == 'open' and _helper_opens_to_write(node, 1 if owner in _HELPER_OPENERS else 0))):
+)KIDMCPPY",
+R"KIDMCPPY(                    or (called.attr == 'open' and _helper_opens_to_write(node, 1 if owner in _HELPER_OPENERS else 0))):
                 found.add('writes')
             elif called.attr == 'save':
                 found.add('saves')
@@ -2010,8 +2077,7 @@ def keep_helper(name, code, about, wanted, instead_of=None, stops_at=None):
     stands outside a function is imports, def, class and names bound to literals. about says in a line what it does;
     wanted, what the person asked for that it was written for; instead_of, the scripting name that would have made it
     needless; stops_at, what it cannot do. The same name again replaces it - the one before is kept in (retired). Only
-)KIDMCPPY",
-R"KIDMCPPY(    while the person has switched it on (KMCP > MCP Settings), in a script that came through the MCP."""
+    while the person has switched it on (KMCP > MCP Settings), in a script that came through the MCP."""
     import keyword
     for label, text, needed in (('name', name, True), ('code', code, True), ('about', about, True),
                                 ('wanted', wanted, True), ('instead_of', instead_of, False), ('stops_at', stops_at, False)):

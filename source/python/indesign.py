@@ -608,11 +608,19 @@ class _Object:
             raise AttributeError("%s.%s is a %s and cannot be set" % (self._kind, name, 'method' if entry[0] == 'm' else 'collection'))
         if not entry[1]:
             raise AttributeError('%s.%s is read-only' % (self._kind, name))
+        ranged = name == 'pageString' and self._kind in _RANGED_EXPORTS
+        if ranged and self._kind not in _ranged_found:
+            _ranged_found[self._kind] = str(getattr(self, 'pageString'))
         try:
             _ask_of(self, name, ('s', 'set'), _wire(self), ('s', name), _wire(value))
         except Error as error:
             error.hint = _set_hint(self, name, value, error)
             raise
+        if ranged:
+            if value and str(value) != _ranged_found.get(self._kind):
+                _ranged_pages[self._kind] = str(value)
+            else:
+                _ranged_pages.pop(self._kind, None)
 
     def __eq__(self, other):
         return isinstance(other, _Object) and self._spec is not None and other._spec == self._spec
@@ -667,6 +675,54 @@ def _made(kind, base):
         return base             # a name Python takes for no class's
 
 
+# AN IMAGE EXPORT THAT WOULD WRITE EVERY PAGE, STOPPED BEFORE IT WRITES (2026-12-21, the third benchmark, three runs in a row): a
+# script set app.jpegExportPreferences.pageString to one page and exported in a loop, page by page - with jpegExportRange left
+# EXPORT_ALL, InDesign leaves pageString unread and every export writes every page: 63 and 64 files where 8 were asked for, the
+# answer's hint (KIDMCPDocWatch) coming only after. A pageString a script set is its intent; an export of that format while the
+# range is still EXPORT_ALL is refused before anything is written, with the one line that fixes it. A pageString left from
+# before (the person's, or a script's of another run) is not an intent, and is not asked about; nor is one set back to what
+# the run found (a script that restores the person's settings).
+_RANGED_EXPORTS = {
+    'JPEGExportPreference': ('jpegExportPreferences', 'jpegExportRange', ('JPG', 'JPEG')),
+    'PNGExportPreference': ('pngExportPreferences', 'pngExportRange', ('PNG_FORMAT', 'PNG')),
+}
+_ranged_pages = {}      # the preference's class -> the pageString a script set, until that format is exported
+_ranged_found = {}      # the preference's class -> the pageString the run found before its first set (a set back to it is no intent)
+
+
+def _new_run():
+    """A run begins (_kidmcp_names' _begin): what an earlier run set is not this one's intent."""
+    _ranged_pages.clear()
+    _ranged_found.clear()
+
+
+def _check_ranged_export(fmt):
+    if isinstance(fmt, _Enumerator):
+        word = fmt.name
+    elif isinstance(fmt, str):
+        word = fmt.strip().upper()
+    else:
+        return
+    for kind, (prefs, range_name, words) in _RANGED_EXPORTS.items():
+        if word not in words:
+            continue
+        pages = _ranged_pages.get(kind)
+        if not pages:
+            return
+        application = globals().get('app') or __getattr__('app')
+        if getattr(getattr(application, prefs), range_name).name != 'EXPORT_ALL':
+            _ranged_pages.pop(kind, None)       # the range reads pageString: the export goes ahead as asked
+            return
+        raise Error(0, "NOT EXPORTED - nothing was written: app.%s.pageString is '%s', which this script set, but %s is "
+                       "EXPORT_ALL, and then InDesign writes EVERY page and reads no pageString (each export one file a page). "
+                       "For those pages: app.%s.%s = ExportRangeOrAllPages.EXPORT_RANGE first. For every page: pageString = ''."
+                    % (prefs, pages, range_name, prefs, range_name))
+
+
+# A path of this PC as text: C:\..., C:/..., or \\server\share (_Method: relink).
+_ABSOLUTE_PATH = re.compile(r'^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])')
+
+
 class _Method:
     """A method of an object, or of one of its collections (add), ready to be called."""
 
@@ -717,6 +773,16 @@ class _Method:
         # property's own ID and marks the request as carrying them, and InDesign gives them to the object as it makes it
         # (measured 2026-11-14: a table added with columnCount=3 is three columns wide from the start, as in ExtendScript -
         # set after the making, a default table lost a column and stayed narrower).
+        # link.relink('C:/pictures/a.tif') (2026-12-20, a walkthrough): the DOM takes File or String there and reads a string as a
+        # URI - a path of this PC as text was refused "Cannot create the link resource from the given URI" (ExtendScript's too),
+        # and pathlib.Path(...) or File(...) went through. A str that is an absolute path of this PC - a drive letter, or
+        # \\server\share - goes as the file it names; a URI (file:///..., http://...) stays the str it is.
+        if self._name == 'relink' and not self._collection:
+            for key, value in named.items():
+                if type(value) is str and _ABSOLUTE_PATH.match(value):
+                    named[key] = _PathText(value)
+        if self._name == 'exportFile' and not self._collection and params:
+            _check_ranged_export(named.get(params[0]))
         # An argument given as None is not given, as undefined is in ExtendScript: add(None, None, reference).
         record = ('r', tuple((key, _wire(value)) for key, value in named.items() if value is not None))
         if self._collection:

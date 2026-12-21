@@ -19,10 +19,7 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		kKIDMCPCompanyKey,				"Kohaku Plug-Ins",
 		kKIDMCPUIAboutMenuKey,			kKIDMCPProductName "...",
 		// !kKIDMCPUIPluginsMenuKey (the console item, named after the product) stood here until 2026-09-02.
-		// The task starts now - the name Edit > Keyboard Shortcuts lists. On the menu the item names itself by the task start
-		// (2026-11-08): "Clear Task Start (document, time)" while the active document holds it (KIDMCPUIActionComponent.cpp).
-		// No ellipsis - it asks nothing.
-		kKIDMCPUIStartTaskMenuKey,		"Start Task Now",
+		// ("Start Task Now" stood here, 2026-09-02 to 2026-12-20 - retired with its item.)
 		// ("Undo to Task Start" / "Redo to Task End" stood here, 2026-11-05 to 2026-11-08 - retired: the task start is a step of the
 		//  undo history, and InDesign 2026's History panel goes back to it.)
 		// (2026-11-08) The History panel's click on the task start's step, from the menu - "History:" says whose move it is. On the
@@ -60,6 +57,17 @@ resource StringTable (kSDKDefStringsResourceID + index_enUS)
 		kKIDMCPUICopiesKept8MenuKey,	"8",
 		kKIDMCPUICopiesKept9MenuKey,	"9",
 		kKIDMCPUICopiesKept10MenuKey,	"10",
+		// (2026-12-21) The sound this PC makes when a job the AI did ends: the sub-menu, its voices, its times.
+		kKIDMCPUIJobSoundMenuKey,	"Sound When a Job Ends",
+		kKIDMCPUISoundNoneMenuKey,	"None",
+		kKIDMCPUISoundChimeMenuKey,	"Chime",
+		kKIDMCPUISoundBellsMenuKey,	"Bells",
+		kKIDMCPUISoundGlassMenuKey,	"Wind Chime (Glass)",
+		kKIDMCPUISoundIronMenuKey,	"Wind Chime (Iron)",
+		kKIDMCPUISoundWindowsMenuKey,	"Windows Sound",
+		kKIDMCPUISoundOnceMenuKey,	"Once",
+		kKIDMCPUISoundTwiceMenuKey,	"Twice",
+		kKIDMCPUISoundThreeTimesMenuKey,	"Three Times",
 		// (2026-11-24) The door's first alert: copies the line that registers an MCP client with the door's pass.
 		kKIDMCPUICopyConnectLineKey,	"Copy the Line",
 		// (2026-11-24) The switches' alert: shows KIDMCPSettings.json in Explorer, as the Links panel's Reveal in Explorer does.

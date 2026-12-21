@@ -14,6 +14,7 @@
 
 #include "VCPlugInHeaders.h"
 
+#include "KIDMCPClassNames.h"		// Find - a class the watcher's short table does not name
 #include "KIDMCPTouchedPages.h"
 #include "KIDMCPSay.h"				// NotToACaller - the page line the objects' lines have said (2026-12-20)
 

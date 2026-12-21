@@ -57,19 +57,24 @@ const DEFAULTS: [(&str, &str, &str, &str); 17] = [
          story=parentStory.id, overflows, link=itemLink.name, link_status=itemLink.status, content_type=contentType, page_id=parentPage.id",
     ),
     ("stories", "stories", "id", "id, length, overflows, frames=textContainers.length, first_frame=textContainers[0].id, kind=storyType, contents"),
+    // A STORY'S PARAGRAPHS AND RUNS ARE ITS BODY'S, ITS TABLES' CELLS' AND ITS FOOTNOTES' (2026-12-21, the benchmark: a
+    //  story's paragraphs in the DOM leave out the text in its cells and footnotes, so "group by style" left a table's and a
+    //  footnote's styles out, and the caller said no other style was used). What holds a row: part (Story, Cell or Footnote),
+    //  part_id its id, part_of the id of what holds that (a cell's table); start is the place in that part.
     (
         "paragraphs",
-        "stories/paragraphs",
-        "story, n",
-        "story=parentStory.id, n=#, start=index, length, style=appliedParagraphStyle.name, page=parentTextFrames[0].parentPage.name, \
-         page_offset=parentTextFrames[0].parentPage.documentOffset, contents",
+        "stories/paragraphs + stories/tables/cells/paragraphs + stories/tables/cells/tables/cells/paragraphs + stories/footnotes/paragraphs",
+        "story, part, part_of, part_id, n",
+        "story=parentStory.id, part=parent.class, part_of=parent.parent.id, part_id=parent.id, n=#, start=index, length, \
+         style=appliedParagraphStyle.name, page=parentTextFrames[0].parentPage.name, page_offset=parentTextFrames[0].parentPage.documentOffset, contents",
     ),
     (
         "runs",
-        "stories/textStyleRanges",
-        "story, n",
-        "story=parentStory.id, n=#, start=index, length, font=appliedFont.fontFamily, font_style=fontStyle, size=pointSize, \
-         char_style=appliedCharacterStyle.name, para_style=appliedParagraphStyle.name, fill=fillColor.name, contents",
+        "stories/textStyleRanges + stories/tables/cells/textStyleRanges + stories/tables/cells/tables/cells/textStyleRanges + stories/footnotes/textStyleRanges",
+        "story, part, part_of, part_id, n",
+        "story=parentStory.id, part=parent.class, part_of=parent.parent.id, part_id=parent.id, n=#, start=index, length, \
+         font=appliedFont.fontFamily, font_style=fontStyle, size=pointSize, char_style=appliedCharacterStyle.name, \
+         para_style=appliedParagraphStyle.name, fill=fillColor.name, contents",
     ),
     (
         "paragraph_styles",
@@ -265,17 +270,30 @@ pub fn parse_column(text: &[u8]) -> Result<Column, Vec<u8>> {
     Ok(out)
 }
 
-/// A table's objects as a caller writes them: steps from the document, "/" between two.
+/// What stands between two paths of one table's objects: a step no property can be named.
+pub const UNION: &[u8] = b"+";
+
+/// A table's objects as a caller writes them: steps from the document, "/" between two; several such paths, "+" between two,
+/// read one after another into the one table (UNION stands between them in what this answers).
 pub fn parse_objects(text: &[u8]) -> Result<Vec<Vec<u8>>, Vec<u8>> {
     let t = trim(text);
     if t.is_empty() {
         return Err(b"no objects: steps from the document, as allPageItems or stories/paragraphs".to_vec());
     }
-    let parts = split(t, b'/');
-    if parts.iter().any(|part| !is_word(part)) {
-        return Err(said(&[b"\"", t, b"\": each step is a property or a collection by its name (a letter first), steps separated by /"]));
+    let mut out: Vec<Vec<u8>> = Vec::new();
+    for path in split(t, b'+') {
+        let path = trim(path);
+        let parts = split(path, b'/');
+        if path.is_empty() || parts.iter().any(|part| !is_word(trim(part))) {
+            return Err(said(&[b"\"", t, b"\": each step is a property or a collection by its name (a letter first), steps separated by /, \
+                                 and paths by +"]));
+        }
+        if !out.is_empty() {
+            out.push(UNION.to_vec());
+        }
+        out.extend(parts.into_iter().map(|part| trim(part).to_vec()));
     }
-    Ok(parts.into_iter().map(<[u8]>::to_vec).collect())
+    Ok(out)
 }
 
 /// A table's name: a letter or "_" and then letters, digits or "_", at most 64; not meta, before, main, temp, sqlite_...
@@ -389,6 +407,15 @@ mod tests {
     }
 
     #[test]
+    fn objects_joined_by_plus_are_read_one_after_another() {
+        let steps = parse_objects(b" stories/paragraphs + stories/footnotes/paragraphs ").unwrap();
+        let words: Vec<&[u8]> = steps.iter().map(|s| s.as_slice()).collect();
+        assert_eq!(words, vec![&b"stories"[..], b"paragraphs", UNION, b"stories", b"footnotes", b"paragraphs"]);
+        assert!(parse_objects(b"stories/paragraphs + ").is_err());
+        assert!(parse_objects(b"stories/para graphs").is_err());
+    }
+
+    #[test]
     fn the_reading_tables_are_among_the_defaults() {
         let tables = defaults();
         let names = |name: &str| {
@@ -408,8 +435,9 @@ mod tests {
     fn the_defaults_all_read() {
         let tables = defaults();
         assert_eq!(tables.len(), DEFAULTS.len());
-        assert_eq!(tables[3].key, vec![b"story".to_vec(), b"n".to_vec()]);
-        assert!(tables[3].columns[1].position && tables[3].columns[1].name == b"n");
+        assert_eq!(tables[3].key, vec![b"story".to_vec(), b"part".to_vec(), b"part_of".to_vec(), b"part_id".to_vec(), b"n".to_vec()]);
+        assert!(tables[3].columns[4].position && tables[3].columns[4].name == b"n");
+        assert_eq!(tables[3].object_steps.iter().filter(|s| s.as_slice() == UNION).count(), 3);
         assert_eq!(tables[1].columns[10].steps, vec![Step { name: b"geometricBounds".to_vec(), has_index: true, index: 0 }]);
         assert!(tables.iter().all(|t| !t.custom));
     }

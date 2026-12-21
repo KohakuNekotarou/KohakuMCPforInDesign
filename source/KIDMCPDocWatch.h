@@ -86,6 +86,8 @@
 #define __KIDMCPDocWatch_h__
 
 #include <string>
+#include <utility>
+#include <vector>
 
 /** Records document-level events. ON by default; see the header comment for why. */
 namespace KIDMCPDocWatch
@@ -203,6 +205,7 @@ namespace KIDMCPDocWatch
 		LAST CALL, NOT BY A TOOL CALL (1): "A.indd" (at 07:51:02; a person's input 0.4 s before) - ..." - or "". Said once:
 		taken as it is read. Any thread. */
 	std::string ClosedAloneLine();
+
 
 	/** Drops every record. Called at shutdown. */
 	void Shutdown();

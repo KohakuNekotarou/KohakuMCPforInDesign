@@ -633,6 +633,7 @@ namespace
 	// And what each run has of its own, among the script's own names from its first statement (_kidmcp_host._begin,
 	// KIDMCPPython.h): arguments - the list InDesign handed the run, an empty one when it handed none - as a script in
 	// ExtendScript has its arguments. Put there anew for every run: a name a run before left does not stand in for it.
+	// (2026-12-21) And the module told a run begins (indesign._new_run): what a run before set is not this run's intent.
 	const char* const kNamesModule =
 		"import builtins, indesign, _kidmcp_host\n"
 		"put = getattr(builtins, '_kidmcp_put', None)\n"
@@ -665,6 +666,7 @@ namespace
 		"    _kidmcp_host._dom(('s', 'result'), wire)\n"
 		"def _begin(given, names):\n"
 		"    names['arguments'] = []\n"
+		"    indesign._new_run()\n"
 		"    _kidmcp_host._gave = None\n"
 		"    for name, wire in given:\n"
 		"        if name == ' value':\n"

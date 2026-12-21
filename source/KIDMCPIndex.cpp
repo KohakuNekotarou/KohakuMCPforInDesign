@@ -529,7 +529,26 @@ private:
 		return true;
 	}
 
+	/** A table's objects: each path its steps reach, the paths ("+" between two - kid-index's UNION) read one after another
+		into the one table (2026-12-21: a story's paragraphs are its body's, its cells' and its footnotes'). */
 	bool Objects(IScript* document, const std::vector<std::string>& steps, std::vector<Row>& rows, std::vector<ScriptList>& keep, std::string& why)
+	{
+		std::vector<std::string> path;
+		for (size_t s = 0; s <= steps.size(); ++s)
+		{
+			if (s < steps.size() && steps[s] != "+")
+			{
+				path.push_back(steps[s]);
+				continue;
+			}
+			if (!path.empty() && !ObjectsOfPath(document, path, rows, keep, why))
+				return false;
+			path.clear();
+		}
+		return true;
+	}
+
+	bool ObjectsOfPath(IScript* document, const std::vector<std::string>& steps, std::vector<Row>& rows, std::vector<ScriptList>& keep, std::string& why)
 	{
 		std::vector<IScript*> level(1, document);
 		for (size_t s = 0; s < steps.size(); ++s)
@@ -1221,7 +1240,7 @@ bool ReadInto(DocIndex& idx, IDocument* doc, IScript* script, TableState& s, boo
 	s.fCaught = caught;
 	lines.push_back(s.fTable.fName + ": " + reason + " - " + std::to_string(rows.size()) + " row(s) in " + std::to_string(ms) + " ms, "
 		+ (s.fTable.fNative ? std::string("read from the text itself (the DOM leaves these rows out - none to check against)")
-							  : std::to_string(checked) + " cell(s) checked against the DOM")
+							  : std::to_string(checked) + " value(s) checked against the DOM")
 		+ (!planted ? std::string() : caught ? std::string(" (check_tamper: the cell it changed was caught, and put back)")
 										   : std::string(" (check_tamper: the cell it changed was NOT caught; put back)"))
 		+ (disagrees.empty() ? std::string() : std::string(": DISAGREES"))

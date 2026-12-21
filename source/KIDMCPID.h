@@ -246,7 +246,8 @@ DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCLICKCONTROL, kKIDMCPPrefix + 23)
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPCOPYSWITCH, kKIDMCPPrefix + 24)
 // "Let the AI Keep Helper Scripts" (2026-12-19 - IKIDMCPHelperSwitch.h). On kKIDMCPHttpControlBoss, beside the copy switch.
 DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPHELPERSWITCH, kKIDMCPPrefix + 25)
-// next free InterfaceID: kKIDMCPPrefix + 26
+DECLARE_PMID(kInterfaceIDSpace, IID_IKIDMCPSOUNDSWITCH, kKIDMCPPrefix + 26)		// (2026-12-21) Sound When a Job Ends - IKIDMCPSoundSwitch.h
+// next free InterfaceID: kKIDMCPPrefix + 27
 
 // MessageIDs:
 // The one thing the model half broadcasts: "what the menu-bar column should say has changed."
@@ -348,7 +349,8 @@ DECLARE_PMID(kImplementationIDSpace, kKIDMCPINXErrorHandlerImpl, kKIDMCPPrefix +
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPCopySwitchImpl, kKIDMCPPrefix + 51)
 // "Let the AI Keep Helper Scripts" (2026-12-19, KIDMCPHelpers.cpp).
 DECLARE_PMID(kImplementationIDSpace, kKIDMCPHelperSwitchImpl, kKIDMCPPrefix + 52)
-// next free ImplementationID: kKIDMCPPrefix + 53
+DECLARE_PMID(kImplementationIDSpace, kKIDMCPSoundSwitchImpl, kKIDMCPPrefix + 53)	// (2026-12-21) KIDMCPJobSound.cpp
+// next free ImplementationID: kKIDMCPPrefix + 54
 
 // Resource IDs:
 /** The icon a .py has in the Scripts panel (KIDMCP.fr; the runner's GetFileIcon): PNGA / PNGAD at 16, +kHIDPIIconOffset

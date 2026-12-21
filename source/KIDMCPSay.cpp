@@ -20,6 +20,8 @@ namespace
 
 thread_local KIDMCPSay::Mode tl_Mode = KIDMCPSay::kOutside;
 thread_local unsigned long tl_SayCaller = 0;
+thread_local KIDMCPSay::Mode tl_AnswerMode = KIDMCPSay::kOutside;	// the request answered on this thread - a script's run inside it
+																	//  (a Scope of kOutside) leaves it (InAnswer)
 
 std::atomic<unsigned long long> gBrief(0);
 std::atomic<unsigned long long> gSaved(0);
@@ -96,16 +98,19 @@ KIDMCPSay::Mode KIDMCPSay::ModeOf(const std::string& request, unsigned long call
 
 /* Scope
 */
-KIDMCPSay::Scope::Scope(Mode mode, unsigned long caller) : fWasMode(tl_Mode), fWasCaller(tl_SayCaller)
+KIDMCPSay::Scope::Scope(Mode mode, unsigned long caller) : fWasMode(tl_Mode), fWasCaller(tl_SayCaller), fWasAnswerMode(tl_AnswerMode)
 {
 	tl_Mode = mode;
 	tl_SayCaller = caller;
+	if (mode != kOutside)
+		tl_AnswerMode = mode;
 }
 
 KIDMCPSay::Scope::~Scope()
 {
 	tl_Mode = fWasMode;
 	tl_SayCaller = fWasCaller;
+	tl_AnswerMode = fWasAnswerMode;
 }
 
 
@@ -136,6 +141,51 @@ std::string KIDMCPSay::OnceAs(const char* name, const std::string& full, const s
 		return full;
 	const Marks& m = TheMarks();
 	return m.fOpen + name + m.fKey + full + (brief.empty() ? std::string() : m.fAlt + brief) + m.fClose;
+}
+
+
+/* InAnswer
+*/
+namespace
+{
+/** The request's own mode on this thread while it stands - the caller stays the request's (a run's Scope gives 0 to none). */
+class AsAnswer
+{
+public:
+	AsAnswer() : fWas(tl_Mode) { tl_Mode = tl_AnswerMode; }
+	~AsAnswer() { tl_Mode = fWas; }
+	AsAnswer(const AsAnswer&) = delete;
+	AsAnswer& operator=(const AsAnswer&) = delete;
+
+private:
+	KIDMCPSay::Mode	fWas;
+};
+}
+
+std::string KIDMCPSay::InAnswer(const std::string& full, const std::string& brief)
+{
+	const AsAnswer as;
+	return brief.empty() ? Once(full) : Once(full, brief);
+}
+
+std::string KIDMCPSay::InAnswerAs(const char* name, const std::string& full, const std::string& brief)
+{
+	const AsAnswer as;
+	return OnceAs(name, full, brief);
+}
+
+std::string KIDMCPSay::InAnswerWhere(const std::string& text, const std::string& sentence, const std::string& brief)
+{
+	if (sentence.empty())
+		return text;
+	const size_t at = text.find(sentence);
+	if (at == std::string::npos)
+		return text;
+	// Wrapped already where it was written (Once() there): its open mark stands right before it.
+	const std::string& open = TheMarks().fOpen;
+	if (at >= open.size() && text.compare(at - open.size(), open.size(), open) == 0)
+		return text;
+	return text.substr(0, at) + InAnswer(sentence, brief) + text.substr(at + sentence.size());
 }
 
 

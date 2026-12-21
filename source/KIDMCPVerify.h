@@ -357,9 +357,12 @@ namespace KIDMCPVerify
 		       "no touched object on them" (KIDMCPTouchedPages::Describe).
 		@param openedDocument IN the front document was OPENED in this call (newDocument is false for it - nothing in it
 		       is the script's or a new document's own): listed as any other, under a line that says so (2026-10-13).
+		@param elsewhere OUT (optional, 2026-12-21) with no front document, what the call did in each document its commands named,
+		       a section a document as under a front one ("in \"x\" (not in front):") - "" when they named none.
 		@return false when there is no front document, with `out` saying why. */
 	bool TouchedReport(size_t watchMark, bool newDocument, std::string& out, std::set<int>* objectPages = nil,
-					   bool openedDocument = false, bool keepsItsStep = true);	// keepsItsStep: false for a trial (its step is undone)
+					   bool openedDocument = false, bool keepsItsStep = true,	// keepsItsStep: false for a trial (its step is undone)
+					   std::string* elsewhere = nil);
 
 	/** "touched, nothing read as changed" AGAINST THE ANSWER'S OWN "ALSO CHANGED" (2026-11-06, proposal 1 of 2026-11-03):
 		kesAddContent and an InCopy export changed a story's link, lockState and storyTitle - values the touched report
