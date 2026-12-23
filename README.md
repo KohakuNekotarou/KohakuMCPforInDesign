@@ -23,6 +23,9 @@ Kohaku MCP for Adobe InDesign is free, and comes as is, without warranty: see `L
 Run only scripts you trust: a Python script, like a `.jsx`, can do whatever a program on your PC can.
 Open the MCP server's door only to an AI you trust: the scripts it runs work with your permissions, as yours do.
 
+## Sponsors
+https://github.com/sponsors/KohakuNekotarou
+
 ## Download (test version)
 **Kohaku MCP for Adobe InDesign** for Windows and Adobe InDesign 2026 (21.x):
 https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases
@@ -258,9 +261,6 @@ https://kohakunekotarou.github.io/KohakuMCPforInDesign/python.html
 
 ## Security
 To tell us of a security problem, please do not open an issue: see `SECURITY.md`.
-
-## Sponsors
-https://github.com/sponsors/KohakuNekotarou
 
 ## Discussions
 https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions
