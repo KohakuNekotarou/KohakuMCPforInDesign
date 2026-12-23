@@ -1,8 +1,0 @@
-[package]
-name = "kid-tables"
-description = "Kohaku MCP for Adobe InDesign: tables the plug-in looks things up in - what a script can reach of the language, and the names of InDesign's bosses by ClassID"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]

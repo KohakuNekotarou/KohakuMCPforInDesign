@@ -6,7 +6,7 @@ Please do not open an issue or a discussion for a security problem. Report it pr
 Please say which download and version you used, what you did, and what happened. Kohaku MCP for Adobe InDesign is made by one person, as a hobby between farm work: we will answer as soon as we can, and tell you what we will do about it.
 
 ## Versions
-Only the latest release is looked after (0.3.0).
+Only the latest release is looked after.
 
 ## What we would like to hear of
 - Kohaku MCP for Adobe InDesign's door (`127.0.0.1`, port 8516) answering a request without its pass, a request from another Windows account, or a web page.

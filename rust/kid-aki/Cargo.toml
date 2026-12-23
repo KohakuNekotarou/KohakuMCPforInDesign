@@ -1,8 +1,0 @@
-[package]
-name = "kid-aki"
-description = "Kohaku MCP for Adobe InDesign: the aki of a composed character - the space InDesign set before and after its body, tracking, kerning and tsume taken off"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]

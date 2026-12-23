@@ -1,8 +1,0 @@
-[package]
-name = "kid-svg"
-description = "Kohaku MCP for Adobe InDesign: an SVG's text read into the paths, groups and paints InDesign can hold"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]

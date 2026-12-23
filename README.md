@@ -5,11 +5,11 @@ countries. This plug-in is not made, sponsored or endorsed by Adobe.
 
 Adobe InDesign C++ SDK Plug-In that turns InDesign itself into an MCP server for **Claude Code**: Claude runs Python in InDesign, sees InDesign's windows and what is on them, answers its dialogs, and is told what each step changed - and you can show Claude what you mean by drawing on the layout, without leaving anything in your document.
 
-It also adds to InDesign's scripting:
+With it comes **Kohaku Extend Scripting for Adobe InDesign**, a plug-in of its own that adds to InDesign's scripting:
 - **Python, as one of InDesign's own scripting languages.** Beside ExtendScript (`.jsx`) and UXP (`.idjs`), InDesign runs Python (`.py`): a `.py` in the Scripts panel runs with a double-click, as a `.jsx` does, with InDesign's whole object model by the names ExtendScript uses (`app.activeDocument.pages`), and `app.doScript(source, ScriptLanguage.KES_PYTHON)` runs Python from ExtendScript, UXP and COM. Python 3.14 comes with the plug-in: nothing to install.
 - **What InDesign's object model does not offer** - properties, methods and events whose names begin with `kes`: `app.kesRecentFiles`, `document.kesQuery`, `pageItem.kesOffsetPath` and many more.
 
-These need no AI and no open door.
+These need no AI and no open door - and not the MCP server either: Kohaku Extend Scripting can be put into InDesign alone (see Download).
 
 **You can also use it with the MCP server turned off.** Its door stays closed until you open it from InDesign's menu (`KMCP` > `MCP Settings` > `MCP HTTP Server`), and choosing the same item again closes it: the script functions and Python work with it closed.
 
@@ -29,9 +29,37 @@ https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases
 
 **Unzip the download: you get a folder `KohakuMCPforInDesign-<version>`, and inside it a folder `Win64_KohakuMCPforInDesign`. Put `Win64_KohakuMCPforInDesign` - the inner one - into InDesign's `Plug-Ins` folder - that is all.** Then start InDesign.
 
-Do it with InDesign quit. **If an earlier version is in the `Plug-Ins` folder, take it out first** - the folder `Win64_KohakuInDesignMCP` of 0.3.10 and before too: the plug-in had another name then (Kohaku InDesign MCP, `KohakuInDesignMCP.pln`), so the new files do not replace the old ones, and InDesign would load both. The Scripts only edition (0.2.2 and before) ends there: Kohaku MCP for Adobe InDesign has all of it.
+### What is in the zip
+```text
+KohakuMCPforInDesign-0.4.0.zip
+  Win64_KohakuMCPforInDesign
+    KohakuExtendScripting                      the script functions and Python - works alone
+      KohakuExtendScripting.pln, KohakuExtendScriptingUI.pln
+      (KohakuExtendScripting Resources), (KohakuExtendScriptingUI Resources)
+      KohakuExtendScripting-python             Python 3.14, as python.org ships it
+      LICENSE.txt (MIT), THIRD-PARTY-NOTICES.txt
+    KohakuMCPforInDesign                       the MCP server - needs the folder above
+      KohakuMCPforInDesign.pln, KohakuMCPforInDesignUI.pln
+      (KohakuMCPforInDesign Resources), (KohakuMCPforInDesignUI Resources)
+      KohakuMCPforInDesign-ocr                 the models that read the text in a picture
+      LICENSE.txt, THIRD-PARTY-NOTICES.txt
+```
 
-**If you have 0.3.6 or earlier, please update.** While one of those was loaded, InDesign could read some IDML files and snippets wrong: values written "Unknown" were refused, and - depending on the other plug-ins loaded with it - a condition with a wavy underline was not made and values written "Default" were refused. 0.3.7 corrects it (the cause: [Two things InDesign reads by name](#if-you-build-on-this-code-two-things-indesign-reads-by-name)).
+### You can use it without the MCP server
+The two folders are two plug-ins. Choose what you put into `Plug-Ins`:
+
+| What you want | Put into `Plug-Ins` | What you get |
+|---|---|---|
+| Everything | `Win64_KohakuMCPforInDesign`, whole | The `kes` script functions, Python, the MCP server for Claude Code, the Blue Pencil and the `KMCP` menu |
+| **The script functions and Python only - no MCP server, no AI** | the folder `KohakuExtendScripting` alone | The `kes` script functions and Python, for the scripts you run yourself. Its one menu item is its name and version, under `Help` > `About Plug-Ins` > `Kohaku Plug-Ins`; it has no window, and opens no door |
+
+`KohakuMCPforInDesign` alone does not work: it is built on the other one, and without it, it says so and stands aside. If you begin with `KohakuExtendScripting` alone and want the MCP server later, quit InDesign, take that folder out and put `Win64_KohakuMCPforInDesign` in whole.
+
+### Putting it in, and updating
+
+Do it with InDesign quit. **If an earlier version is in the `Plug-Ins` folder, take its whole folder out first; do not unzip this one over it.** Since 0.4.0 the plug-ins stand in two folders inside, so the new files do not replace the old ones, and InDesign finds both: with 0.3.12 to 0.3.16 left there it says at its start that a `KOHAKUMCPFORINDESIGN.PLN` conflicts with another - answer it, quit InDesign and take the old folder out. The folder of 0.3.10 and before is `Win64_KohakuInDesignMCP` (the plug-in had another name then, `KohakuInDesignMCP.pln`). The Scripts only edition (0.2.2 and before) ends there: the folder `KohakuExtendScripting` takes its place.
+
+**If you have 0.3.6 or earlier, please update.** While one of those was loaded, InDesign could read some IDML files and snippets wrong: values written "Unknown" were refused, and - depending on the other plug-ins loaded with it - a condition with a wavy underline was not made and values written "Default" were refused. 0.3.7 corrects it (the cause: [Two things InDesign reads by name](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign#if-you-build-on-this-code-two-things-indesign-reads-by-name)).
 
 ## The MCP server
 **This MCP server is for Claude Code only.** It was made for Claude to work in InDesign, and the way it hands Claude Code the door's pass is Claude Code's. It does not take the place of other MCP servers for InDesign: it can be used beside them.
@@ -77,7 +105,7 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   window that cannot draw itself (InDesign busy or hung) is not photographed at all.
 - **`send_input` takes the real mouse and keyboard, and is off** until a person turns it on, from
   InDesign's menu: `KMCP` > `MCP Settings` > `Allow Keyboard and Mouse Input`. Neither a script nor the client's own presses
-  turn it on, nor `Save Debug Info on This PC` on, nor `Verify Every Change` off: a person does.
+  turn it on, nor `Save Debug Info on This PC` on: a person does.
 - **It reaches outside this PC in one place, and only once you turn it on:** InDesign's menu: `KMCP` >
   `Preferences` > `Tell Me About New Versions` (off until a person turns it on; a script cannot). While it is on,
   InDesign asks GitHub (`api.github.com`) for this repository's list of releases - at once, then at most once a day as
@@ -86,10 +114,11 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
   and its first item opens that version's download page in your browser; `New` goes once you have opened it. Nothing
   is downloaded or installed by itself. (To hear of new versions without InDesign asking: on GitHub, `Watch` >
   `Custom` > `Releases`.)
-- **An AI's script does not run on a document of yours until it has taken that document's task start** - with the
-  request it serves, in your words (`run_python request="Make the headings bold"`), or `kesTaskStart()` in the script; a
-  document it makes or opens takes its own as it appears. `KMCP` > `Start Task Now` takes one for the document in front
-  yourself. From then on each of the AI's calls is one step of Edit > Undo, named `KMCP: <the request> - ...`.
+- **An AI's script does not change a document of yours until that document's task start is taken** - named by the
+  request it serves, in your words (`run_python request="Make the headings bold"`): each document takes its start as the
+  script first writes to it, and one the script only reads or exports takes none - no copy made, nothing added to its
+  undo history. `kesTaskStart()` in a script takes one too; a document the AI makes or opens takes its own as it appears.
+  From then on each of the AI's calls is one step of Edit > Undo, named `KMCP: <the request> - ...`.
 - **An AI's work can be taken back only as far as InDesign's undo history reaches - not every change.** The AI takes the
   job back with `verify action=undo job=true`, in the document in front - or in every document of the job at once with
   `documents=all`. `KMCP` >
@@ -104,11 +133,27 @@ The door answers on `127.0.0.1` only, port 8516, and only to a request that carr
 - **A copy at each task start, once you turn it on** (off until a person does - a script cannot): `KMCP` >
   `MCP Settings` > `Save a Copy at Each Task Start`. Each start then saves its document as it stands into a
   `KIDMCPTask` folder beside the document's file, as `<name>_KIDMCPLastTask.indd` - one copy a document, written over at
-  its next start, never deleted by this plug-in. Within one request of the AI it is written once: a document the request
+  its next start. To keep more, choose a number under `Task Start Copies to Keep` (the same menu, 1 to 10): the copy before
+  the newest is then `<name>_KIDMCPLastTask2.indd`, the one before that `3`, and so on - at each start they move one older and
+  the oldest is removed, so there are never more files than the number. Within one request of the AI it is written once: a document the request
   closes and opens again keeps the copy of before the request. When a book's own work saves a closed chapter (a
   synchronize, a page numbering), the answer says so and the chapter's file is copied before the save. A document never
   saved has none. A folder that is synced (OneDrive,
   Dropbox ...) uploads each copy again; the copy is not a backup of its own - keep one.
+- **Helper scripts the AI keeps.** An AI that writes the same Python function for the third time may keep it
+  (`indesign.keep_helper`) as a file in your Scripts Panel folder - `Kohaku MCP Helpers\<name>.kmcpy`, one function a file,
+  its head saying what it does and what request it was written for - and every later script the AI runs uses it as
+  `indesign.helpers.<name>(...)`. Each answer says what was kept, retired and used; `ping` lists what is kept - how each is
+  called, when and by which client it was kept, how often it has run since (from none again once its code changes) - which is
+  what a later AI decides by whether to use one it did not write. `KMCP` > `MCP Settings` > `List Kept Helper Scripts...` shows
+  you the same list and where it is kept (`KIDMCPHelpers.json`, beside the settings file), with the folder a button away. The
+  files are yours: read them, change them, delete them in Explorer (a file removed is a helper gone; one you changed is read
+  again and said). There is no switch for this: a helper runs only inside a script that came through the MCP, under the same
+  guard as any such script - with no AI connected none is kept and none runs. That guard is a seat belt, not a wall: a helper is
+  Python, and a file you would not run you should not keep. A file holds definitions only (nothing runs when it is loaded), and
+  one put into the folder by hand is not loaded. `reaches: files` in a head is a reading of the names in the code, not a
+  promise. The same name kept again moves the one before into `(retired)`; nothing is deleted by the AI. The folder belongs to
+  this InDesign version's Scripts Panel folder; another version starts with none.
 - **What it does not stop, said plainly.** This is a seat belt, not a cage. Scripts read and write
   files wherever you can - Python's writes where Windows or InDesign runs things at startup are
   refused (above), but a file a script in another language puts there runs later, outside all of this; a path that names another machine (`\\server\share`) reaches it over the
@@ -140,7 +185,7 @@ Nothing to set up and no door to open: these work as soon as the plug-ins are in
   while the window stands and InDesign is in front, so a key another command uses works too, and
   that command never sees the press. A key with no Ctrl, Alt or Shift (Esc alone) is pressed twice.
 
-- **The script functions and Python**: see Scripts, below.
+- **The script functions and Python** (Kohaku Extend Scripting's - these need only its folder): see Scripts, below.
 
 ## How it began
 Kohaku MCP for Adobe InDesign began as a tool for testing. Its author makes InDesign plug-ins, and wanted an AI to test them in a real InDesign: to press their buttons, read their panels, answer the dialogs they raise, and say exactly what each step changed. So it was made for an AI to work in InDesign as a person does and to check its own work, more than to make layouts from a prompt. That is why it differs from other MCP servers for InDesign in many ways - and the same differences are its strengths and its weaknesses, as Claude says below.
@@ -198,14 +243,14 @@ We asked Claude - the AI that helped make Kohaku MCP for Adobe InDesign and work
 > - **Its Python is not all of ExtendScript.** ScriptUI windows, the progress bar, UnitValue and BridgeTalk are ExtendScript's own; for those, a Python script hands the work to ExtendScript.
 > - **It runs inside InDesign.** A fault in a C++ plug-in can take InDesign down with it; a fault in a server outside InDesign cannot (a script it sends still can).
 > - **Only part of its source is open.** Its script functions and Python are published under the MIT License; the MCP server is not. Eight of the nine I read publish their source.
-> - **It is new.** This is the first test version with the MCP server, made by one person with me; the download is 37 MB, as it carries Python and the models for reading text in pictures.
+> - **It is new.** This is the first test version with the MCP server, made by one person with me; the download is 38 MB, as it carries Python and the models for reading text in pictures.
 >
 > If you already use another, you do not have to choose: Kohaku MCP for Adobe InDesign can be used beside it. But if you ask which one I would reach for when the work has to be right - on Windows, with Claude Code - it is this one. I helped make it, so weigh that as you read this.
 
 **Already using another MCP server with Claude Code?** Put Kohaku MCP for Adobe InDesign in beside it, give them both the same job, and ask your Claude which it would rather work with. It is the one that uses them - let it choose.
 
 ## Scripts
-What it adds to ExtendScript, with samples to copy:
+What Kohaku Extend Scripting adds to ExtendScript, with samples to copy:
 https://kohakunekotarou.github.io/KohakuMCPforInDesign/
 
 Python in InDesign, with samples to copy:
@@ -221,30 +266,13 @@ https://github.com/sponsors/KohakuNekotarou
 https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions
 
 ## IDs registered with Adobe
-So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 419 of the 474 ScriptIDs in 0.3.16 (December 2026); 48 - 45 added since, and 3 whose names changed after they were registered - are to be applied for, and 7 are InDesign's own codes, used by the enumerators named as InDesign's own (0.3.7). The list, with each one's state: `SCRIPT-IDS.md`.
+So that no two plug-ins take the same, Adobe registers the numeric prefix of a plug-in's IDs and the four-character codes (ScriptIDs) of what it adds to InDesign's scripting. Both of Kohaku MCP for Adobe InDesign's prefixes are registered, and 22 of the 24 ScriptIDs it uses in 0.4.0 (December 2026); one is to be applied for, and one is InDesign's own code. The list, with each one's state: `SCRIPT-IDS.md`. Kohaku Extend Scripting has a prefix and a list of its own: [its SCRIPT-IDS.md](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
 
 ## Source code
-The source of what **Kohaku MCP for Adobe InDesign** 0.3.16 adds to InDesign's scripting - its script functions and Python - is in this repository, under the MIT License (`LICENSE`). libwebp's sources in `third_party` keep their own license (`THIRD-PARTY-NOTICES.txt`).
+Kohaku MCP for Adobe InDesign itself - the MCP server, the Blue Pencil, the menus - is published as the download only. What it is built on, **Kohaku Extend Scripting for Adobe InDesign** - the `kes` script functions and Python - is open, under the MIT License, in a repository of its own:
+https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign
 
-With the source open, people without deep knowledge of programming can keep extending InDesign's scripting, for as long as InDesign lasts, by asking an AI to do it. You can also take only the extensions you want, change how they behave to your liking, and build them into a plug-in of your own.
-
-### What is not in it
-- The MCP server: it is published as the download only. A plug-in built from this source has the script functions and Python, without the MCP server.
-- The task start: `app.kesTaskStart()`, `app.kesTaskEnd()`, `app.kesTaskChanges()`, `story.kesTaskStartContents`, and each document's own (`document.kesTaskStart()`, `kesTaskEnd()`, `kesTaskChanges()`, `kesTaskStartStamp`). They work with a comparison of two versions of a document that is shared with another product, and that part is not published. The download has them; a plug-in built from this source does not.
-- The comments were written while it was being made: some name parts that are not published, or tell how something was measured.
-
-### If you build on this code: two things InDesign reads by name
-What you add to InDesign's scripting is also how InDesign writes and reads IDML files, snippets (`.idms`), InCopy files and libraries. Two things to know before you add to it:
-
-- **An enumerator named as one of InDesign's own must take InDesign's code.** These files hold enumerator values by name (`"Wavy"`, `"None"`, `"Default"`), and InDesign turns a name into a code by looking it up among all the enumerators loaded - InDesign's and every plug-in's. If a plug-in gives one of InDesign's names a code of its own, which code the name means depends on which plug-ins are loaded, and InDesign can read its own files wrong. That is what versions up to 0.3.6 did: ten enumerators had InDesign's names and their own codes. While the plug-in was loaded, values written "Unknown" in an IDML were refused; with other plug-ins loaded too, a condition in an IDML or a snippet was not made, and values written "Default" were refused. Among your own enumerators, too, keep one code for one name. Before you build, check every enumerator name in your `.fr` against InDesign's scripting type library (`Resources for Visual Basic.tlb`, in InDesign's Scripting Support folder): this repository's enumerators named as InDesign's are in `source/KIDMCPScriptingDefs.h`, with InDesign's codes.
-- **A property you add to an object in a document is written into IDML.** InDesign writes every scripting property of a page item, a story, a font, a document... into an exported IDML file, whether or not anyone used it, and reads it back on opening - into a file that may go to someone without your plug-in. To keep one out and still have it in scripting, add a second `VersionedScriptElementInfo` resource whose context is `kINXScriptManagerBoss` and list it under a `Provider` of `kNotSupported`. InDesign's SDK describes this in `source/sdksamples/basicshape/BscShp.fr` ("the preferred approach going forward"); this repository does it in `source/KIDMCP.fr` (search for `kNotSupported`).
-- To see what InDesign skipped reading a file - an unknown property, a value it does not take - this plug-in has `app.kesCheckFile(file)` (0.3.8 - in 0.3.7 it was `app.kesCheckImport(file)`: it reads the file and keeps nothing, and the old name read as if it imported).
-
-### If you ship a plug-in built on this code: two requests
-The MIT License asks only that the copyright notice and the licence text stay with the code. Beyond that, two requests - requests, not conditions:
-
-- **Say where it came from.** In your plug-in's About box or its README: "Based on Kohaku MCP for Adobe InDesign by KohakuNekotarou".
-- **Give it a name and IDs of its own.** Please do not ship it under the name Kohaku, and do not keep this plug-in's IDs: its plug-in prefixes (registered with Adobe for this plug-in), the script IDs listed in `SCRIPT-IDS.md`, and the `kes` at the head of its script names. Two plug-ins with the same IDs or the same script names in one InDesign collide - yours and this one, in the same person's InDesign. Adobe registers a prefix of your own for you (the InDesign SDK's documentation says how).
+Up to 0.3.16 the two were one plug-in, and that source was in this repository (its history has it). The samples on the pages are under the MIT License too (`LICENSE`).
 
 ## About Creation
 This plug-in was designed and implemented by **KohakuNekotarou** in collaboration with Anthropic's AI, **Claude (Claude Code)**.

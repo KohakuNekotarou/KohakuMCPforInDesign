@@ -1,9 +1,0 @@
-# Rust's build output. The Rust code takes no crate from crates.io: cargo writes the lock on the first build.
-rust/target/
-rust/Cargo.lock
-# kid-doctree stands outside the workspace (rust/Cargo.toml's exclude): its own build folder and lock, when its tests run there.
-rust/kid-doctree/target/
-rust/kid-doctree/Cargo.lock
-# The CPython third_party/cpython/fetch.ps1 downloads and unpacks.
-third_party/cpython/download/
-third_party/cpython/embed/

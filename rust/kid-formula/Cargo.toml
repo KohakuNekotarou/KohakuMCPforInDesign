@@ -1,9 +1,0 @@
-[package]
-name = "kid-formula"
-description = "Kohaku MCP for Adobe InDesign: a formula read and worked out, the named shapes, and the arithmetic of the paths drawn with them"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]
-kid-order = { path = "../kid-order" }

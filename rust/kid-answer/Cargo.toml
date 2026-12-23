@@ -1,8 +1,0 @@
-[package]
-name = "kid-answer"
-description = "Kohaku MCP for Adobe InDesign: what an answer need not say again - an explanation said once to a caller, and changes that say the same thing told as one"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]

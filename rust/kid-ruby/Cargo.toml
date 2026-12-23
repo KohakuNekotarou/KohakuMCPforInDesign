@@ -1,8 +1,0 @@
-[package]
-name = "kid-ruby"
-description = "Kohaku MCP for Adobe InDesign: the ruby tool's notation - HTML5 ruby and rt markup, built from a paragraph and parsed back"
-version.workspace = true
-edition.workspace = true
-publish.workspace = true
-
-[dependencies]
