@@ -169,7 +169,7 @@ You can help it stay. Tell us on [Discussions](https://github.com/KohakuNekotaro
 ## Source and IDs
 
 - **Kohaku Extend Scripting for Adobe InDesign** - the `kes` functions and Python - is open source, under the MIT License: https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign
-- The MCP server, the Blue Pencil and the menus are published as the download only. The samples on the pages are under the MIT License (`LICENSE`). Up to 0.3.16 the two were one plug-in, and this repository's history has that source.
+- The MCP server, the Blue Pencil and the menus are published as the download only.
 - So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 23 ScriptIDs it uses in 0.4.2; one is to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
 
 Designed and made by **KohakuNekotarou** with Anthropic's AI, **Claude (Claude Code)**.
