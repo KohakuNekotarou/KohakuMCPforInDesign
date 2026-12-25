@@ -13,7 +13,7 @@ that two plug-ins do not take the same: this is the list of Kohaku MCP for Adobe
 
 ## ScriptIDs
 
-24 codes in version 0.4.0: 22 registered; 0 registered under an earlier name, to be applied for again with the new one; 1 not
+23 codes in version 0.4.2: 21 registered; 0 registered under an earlier name, to be applied for again with the new one; 1 not
 registered yet, to be applied for; 1 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
 
@@ -40,7 +40,6 @@ InDesign reads an IDML or a snippet by these names, so one name must not stand f
 | `pKMK` | Parameter | kmcp numbers | kmcp unmark | Registered (2026-12-11) |  |
 | `pKMY` | Parameter | kmcp style | kmcp mark, kmcp print mark | Registered (2026-12-11) |  |
 | `pKMb` | Property | kmcp pipe | Application | Registered (2026-12-11) |  |
-| `pKMc` | Property | kmcp blame | Application | Registered (2026-12-11) |  |
 | `pKMh` | Property | kmcp http | Application | Registered (2026-12-11) |  |
 | `pKMm` | Parameter | kmcp label | kmcp mark, kmcp print mark | Registered (2026-12-11) |  |
 | `pKMy` | Property | kmcp dirty | Application | Registered (2026-12-11) |  |

@@ -10,7 +10,7 @@ Only the latest release is looked after.
 
 ## What we would like to hear of
 - Kohaku MCP for Adobe InDesign's door (`127.0.0.1`, port 8516) answering a request without its pass, a request from another Windows account, or a web page.
-- A script that comes through the door getting out of InDesign in a way the README does not list under "What it does not stop, said plainly".
+- A script that comes through the door getting out of InDesign in a way [SAFETY.md](SAFETY.md) does not list under "What it does not stop, said plainly".
 - A script function that writes, reads or runs something outside what its description says.
 
-What the README lists under "What it does not stop, said plainly" is known: it is not a vulnerability.
+What [SAFETY.md](SAFETY.md) lists under "What it does not stop, said plainly" is known: it is not a vulnerability.
