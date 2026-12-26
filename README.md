@@ -4,11 +4,19 @@
 
 Free, for Windows and Adobe InDesign 2026 (21.x). You put one folder into `Plug-Ins`, and there is nothing else to install.
 
+A script can only do what InDesign's scripting lets it do. This is a plug-in, written in C++ with Adobe's InDesign SDK, and it runs inside InDesign. Where InDesign had no function for a job, the plug-in adds one - for your own scripts, and for Claude.
+
 It is made in spare time and given to everyone. If it helps you, please help it go on: [**Sponsors**](https://github.com/sponsors/KohakuNekotarou)
 
-[**Download**](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases) · [Script functions, with samples to copy](https://kohakunekotarou.github.io/KohakuMCPforInDesign/) · [Python in InDesign](https://kohakunekotarou.github.io/KohakuMCPforInDesign/python.html) · [Discussions](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions)
+## [Download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases)
 
-A script can only do what InDesign's scripting lets it do. This is a plug-in, written in C++ with Adobe's InDesign SDK, and it runs inside InDesign. Where InDesign had no function for a job, the plug-in adds one - for your own scripts, and for Claude.
+One zip, for Windows and InDesign 2026: [how to put it in](#put-it-in).
+
+## Samples and help
+
+- [**Script functions**](https://kohakunekotarou.github.io/KohakuMCPforInDesign/) - every function the plug-in adds, with samples to copy. The new ones are marked.
+- [**Python in InDesign**](https://kohakunekotarou.github.io/KohakuMCPforInDesign/python.html) - how to run it, with samples to copy.
+- [**Discussions**](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions) - questions, wishes and reports.
 
 <sub>Adobe and InDesign are either registered trademarks or trademarks of Adobe in the United States and/or other countries. This plug-in is not made, sponsored or endorsed by Adobe.</sub>
 
