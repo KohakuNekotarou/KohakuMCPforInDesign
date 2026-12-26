@@ -13,7 +13,7 @@ that two plug-ins do not take the same: this is the list of Kohaku MCP for Adobe
 
 ## ScriptIDs
 
-23 codes in version 0.4.2: 21 registered; 0 registered under an earlier name, to be applied for again with the new one; 1 not
+23 codes in version 0.4.3: 21 registered; 0 registered under an earlier name, to be applied for again with the new one; 1 not
 registered yet, to be applied for; 1 are InDesign's own. Where Adobe's registry already held a name, it recorded
 ours with _k or _kk added; InDesign matches the code, not the name, so scripts use the name in the third column.
 
