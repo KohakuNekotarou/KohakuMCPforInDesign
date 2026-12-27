@@ -45,6 +45,22 @@ doc.rectangles[0].kesShape("rose");         // the frame's path becomes a curve 
 
 [Every function, with samples to copy](https://kohakunekotarou.github.io/KohakuMCPforInDesign/)
 
+### XSLT 3.0
+
+InDesign's own XSLT is 1.0, of 1999. The plug-in brings a processor of its own for **XSLT 3.0, XPath 3.1 and XQuery 3.1**. There is nothing to install, and nothing goes over a network.
+
+```javascript
+app.kesXSLT(File("C:/work/article.xml"), File("C:/work/article.xsl"), File("C:/work/article.html"));
+app.kesXQuery(File("C:/work/article.xml"), "count(//fig)");
+app.kesValidateXML(File("C:/work/article.xml"));                 // each fault, with its file and line
+app.activeDocument.kesCompareXML(File("C:/work/article.xml"));   // what the XML made of this document has lost
+```
+
+- **`File` > `Import XML` takes a stylesheet of version 2.0 or 3.0 too**, and finds the files of a DTD that is made of many (JATS, DocBook). A 1.0 stylesheet is run by InDesign, as before.
+- XML is checked against its DTD, an XML Schema 1.1 or a Schematron schema.
+- In Python, `indesign.update_xml(doc, 'new.xml')` puts new data into a document made from XML: only what differs, so what you changed by hand stays. It lists the changes first, and makes them with `apply=True`.
+- Not there: `json-to-xml()`; and a stylesheet that streams runs, but reads the whole document first.
+
 ### Python, beside ExtendScript and UXP
 
 Put a `.py` file into the Scripts panel and double-click it, as you would a `.jsx`. InDesign's objects have the names you know from ExtendScript, and Python's standard library is there. Python 3.14 comes in the folder; a Python on your PC is neither needed nor used.
@@ -107,7 +123,7 @@ With everything in, you can still leave the MCP server off: it stays closed unti
 ## Put it in
 
 1. Quit InDesign. If an earlier version is in `Plug-Ins`, take its whole folder out first; do not unzip over it.
-2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.4.3` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
+2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.0` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
 3. Start InDesign.
 
 That is all. If you have only used the script functions and want the MCP server later, take the folder `KohakuExtendScripting` out and put `Win64_KohakuMCPforInDesign` in whole: the MCP server is built on it and does not work alone.
@@ -126,7 +142,7 @@ That is all. If you have only used the script functions and want the MCP server 
 <summary>What is in the zip</summary>
 
 ```text
-KohakuMCPforInDesign-0.4.3.zip
+KohakuMCPforInDesign-0.5.0.zip
   Win64_KohakuMCPforInDesign
     KohakuExtendScripting                      the script functions and Python - works alone
       KohakuExtendScripting.pln, KohakuExtendScriptingUI.pln
@@ -179,7 +195,7 @@ You can help it stay. Tell us on [Discussions](https://github.com/KohakuNekotaro
 
 - **Kohaku Extend Scripting for Adobe InDesign** - the `kes` functions and Python - is open source, under the MIT License: https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign
 - The MCP server, the Blue Pencil and the menus are published as the download only.
-- So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 23 ScriptIDs it uses in 0.4.3; one is to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
+- So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 23 ScriptIDs it uses in 0.5.0; one is to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
 
 Designed and made by **KohakuNekotarou** with Anthropic's AI, **Claude (Claude Code)**.
 
