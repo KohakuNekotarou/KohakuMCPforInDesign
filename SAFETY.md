@@ -19,11 +19,11 @@ You are about to let an AI work in your InDesign. This page says what **Kohaku M
 
 ## What a script from the AI is refused
 
-A script that comes through the door runs with your permissions, and is kept inside InDesign as far as a plug-in can. There is no switch for this.
+A script that comes through the door runs with your permissions, and is kept inside InDesign as far as a plug-in can. There is a switch for the clipboard's text alone.
 
-- **Python** (`run_python`) gets a `PermissionError` for the network, for starting or ending another program, for a DLL that is neither InDesign's nor Python's own, for writing the registry, and for writing a file into a folder Windows or InDesign runs at startup or into InDesign's or Python's own folders. A file that InDesign or this plug-in would write there for such a script - an export, a saved copy, the result of `app.kesXSLT` - is refused too.
+- **Python** (`run_python`) gets a `PermissionError` for the network, for starting or ending another program, for a DLL that is neither InDesign's nor Python's own, for writing the registry, and for writing a file into a folder Windows or InDesign runs at startup or into InDesign's or Python's own folders. A file that InDesign or this plug-in would write there for such a script - an export, a saved copy, the result of `app.kesXSLT` - is refused too, and so is one that the `document` tool would.
 - **Another language, through `app.doScript`:** VBScript is refused. UXP runs with `fetch`, `XMLHttpRequest`, `WebSocket` and its `shell` turned off. ExtendScript runs with `Socket` and `File.execute()` turned off. A hyperlink's `showDestination()` does not open a web address. The same holds for what such a script leaves in this plug-in's own engine for InDesign to call later, such as an event's listener.
-- **The clipboard's text** (`app.kesClipboardText`) is read only when InDesign or this plug-in put it there, not when you copied it in another program. Nor is that text pasted: `app.paste()` and its kin, Find/Change's `^c` and `~c` and the Paste menu paste none of it, and the answer says so. A picture copied in another program can still be pasted.
+- **The clipboard's text** (`app.kesClipboardText`) is read only when InDesign or this plug-in put it there, not when you copied it in another program. Nor is that text pasted: `app.paste()` and its kin, Find/Change's `^c` and `~c` and the Paste menu paste none of it, and the answer says so. A picture copied in another program can still be pasted. `KMCP` > `MCP Settings` > `Allow Text Copied in Other Programs`, off as it comes, lets both, for the work that needs it: whatever you copy meanwhile, a password too, the AI can read.
 - **Variables an AI client sets for its own session** (names beginning `CLAUDE`) are taken out of InDesign's environment as it starts, so no script reads them.
 
 A script you run yourself, from the Scripts panel or the menu, is not held back. A Python script that the AI starts there by pressing it is held back as its own. One in another language is held back only in its `app.doScript` and the clipboard, while the press is on its way.
@@ -32,7 +32,7 @@ A script you run yourself, from the Scripts panel or the menu, is not held back.
 
 This is a seat belt, not a cage.
 
-- **Files.** Scripts read and write files wherever you can. Python is refused the startup folders (above), but a file that a script in another language puts there runs later, outside all of this.
+- **Files.** Scripts write files wherever you can, and read them unless you turn that off: `KMCP` > `MCP Settings` > `Let Scripts Read Files`. Off, a script of the AI's is refused what a file on your PC holds and the names in a folder - Python but in InDesign's and its own folders, ExtendScript and UXP too. A file can still be copied, InDesign still opens, places and imports one the AI names, and the AI reads what is then in the document; and the functions of Kohaku Extend Scripting still read a file they are given (`kesReadPDF` a PDF's text). Python is refused the startup folders (above), but a file that a script in another language puts there runs later, outside all of this.
 - **Other machines, by a path.** A path that names another machine (`\\server\share`) reaches it over the network, and a named pipe reaches the program that made it.
 - **ExtendScript's own ways out**, which cannot be closed from a plug-in: `ExternalObject` loads a DLL, and `BridgeTalk` talks to other Adobe applications. A script set on it can also turn back on what is turned off above.
 - **A script it writes and starts from the Scripts panel** in another language than Python keeps that language's ways out: ExtendScript's `Socket` and `File.execute()`, UXP's `fetch`, and VBScript, which starts any program.
@@ -45,7 +45,7 @@ What stands against these is your AI client's own permission prompt - have it as
 ## Your screen, mouse and keyboard, and the internet
 
 - **The screen is never photographed.** `capture` takes InDesign's own windows only, each drawing itself: nothing of another program's, and nothing of the desktop through or beside InDesign. A window that cannot draw itself, because InDesign is busy or hung, is not photographed at all.
-- **The real mouse and keyboard (`send_input`) are off** until a person turns them on: `KMCP` > `MCP Settings` > `Allow Keyboard and Mouse Input`. Neither a script nor the AI's own presses can turn that on, nor `Save Debug Info on This PC`.
+- **The real mouse and keyboard (`send_input`) are off** until a person turns them on: `KMCP` > `MCP Settings` > `Allow Keyboard and Mouse Input`. Neither a script nor the AI's own presses can turn that on, nor the two switches above, nor `Save Debug Info on This PC`.
 - **It reaches outside your PC in one place, and only once you turn it on:** `KMCP` > `Preferences` > `Tell Me About New Versions`. A script cannot turn it on. InDesign then asks GitHub (`api.github.com`) for this repository's list of releases, at once and then at most once a day as InDesign starts. The request carries the plug-in's name and version, and nothing about you or your documents (GitHub sees the address it comes from, as any website does). When a newer version is out, the menu's title ends in `New` and its first item opens that version's page in your browser. Nothing is downloaded or installed by itself. To hear of new versions without InDesign asking: on GitHub, `Watch` > `Custom` > `Releases`.
 
 ## Your documents: undo, and a copy to go back to
