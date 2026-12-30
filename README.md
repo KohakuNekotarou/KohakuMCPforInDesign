@@ -85,6 +85,10 @@ From ExtendScript, UXP and COM, InDesign's own `app.doScript(source, ScriptLangu
 
 Neither goes into your document. The strokes are not saved in the `.indd`, not printed and not exported, and the document does not count as changed; they go when it closes. (To hand on a marked proof, turn on `KMCP` > `MCP Settings` > `Print Blue Pencil Marks`.)
 
+### Write to Claude without leaving InDesign
+
+A bar at the foot of InDesign's window shows what Claude said last, and has a line to write in. Enter sends your message to Claude Code in its terminal, and `History` opens what was said before. If several Claude Codes are at work, a list says which one you are talking with. To put the bar away: `KMCP` > `MCP Settings` > `KMCP Messages`. (With Claude Code in its desktop app or in an editor you see what it says, but cannot write to it from here.)
+
 ### Claude checks its own work
 
 An AI that says "done" may not know what else it moved. Here, a copy of the document is kept in memory from before Claude's first change - about 2 to 3 MB, nothing on your disk. When the job ends, Claude compares: the text edit by edit, every value that differs, and how each page looks, dot by dot, out to the bleed and the pasteboard.
@@ -123,7 +127,7 @@ With everything in, you can still leave the MCP server off: it stays closed unti
 ## Put it in
 
 1. Quit InDesign. If an earlier version is in `Plug-Ins`, take its whole folder out first; do not unzip over it.
-2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.3` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
+2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.4` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
 3. Start InDesign.
 
 That is all. If you have only used the script functions and want the MCP server later, take the folder `KohakuExtendScripting` out and put `Win64_KohakuMCPforInDesign` in whole: the MCP server is built on it and does not work alone.
@@ -142,7 +146,7 @@ That is all. If you have only used the script functions and want the MCP server 
 <summary>What is in the zip</summary>
 
 ```text
-KohakuMCPforInDesign-0.5.3.zip
+KohakuMCPforInDesign-0.5.4.zip
   Win64_KohakuMCPforInDesign
     KohakuExtendScripting                      the script functions and Python - works alone
       KohakuExtendScripting.pln, KohakuExtendScriptingUI.pln
@@ -172,6 +176,7 @@ You do this once. From then on the door is open whenever InDesign is running, un
 - **The door is on your PC only** (`127.0.0.1`, port 8516), and answers only a request with its pass, which is sealed for your Windows account.
 - **A script from the AI is held inside InDesign.** Its Python is refused the network, other programs and the registry.
 - **Your screen is never photographed**, only InDesign's own windows. The real mouse and keyboard are off until you allow them.
+- **The message bar reads the conversation Claude Code keeps on your PC**, to show it to you, and types what you send into Claude Code's terminal. It sends nothing of it anywhere else, and you can [put it away](SAFETY.md#writing-to-claude-from-indesign).
 - **These are seat belts, not walls.** What they do and do not stop is said in full in [SAFETY.md](SAFETY.md). Open the door only to an AI you trust, and let your AI client ask you before it runs a script.
 - **Keep a backup.** Claude's changes can be undone only as far as InDesign's own undo history reaches, and InDesign lets old steps go when memory runs low.
 
@@ -195,7 +200,7 @@ You can help it stay. Tell us on [Discussions](https://github.com/KohakuNekotaro
 
 - **Kohaku Extend Scripting for Adobe InDesign** - the `kes` functions and Python - is open source, under the MIT License: https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign
 - The MCP server, the Blue Pencil and the menus are published as the download only.
-- So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 23 ScriptIDs it uses in 0.5.3; one is to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
+- So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 23 ScriptIDs it uses in 0.5.4; one is to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
 
 Designed and made by **KohakuNekotarou** with Anthropic's AI, **Claude (Claude Code)**.
 

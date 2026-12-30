@@ -6,6 +6,7 @@ You are about to let an AI work in your InDesign. This page says what **Kohaku M
 - [What a script from the AI is refused](#what-a-script-from-the-ai-is-refused)
 - [What it does not stop, said plainly](#what-it-does-not-stop-said-plainly)
 - [Your screen, mouse and keyboard, and the internet](#your-screen-mouse-and-keyboard-and-the-internet)
+- [Writing to Claude from InDesign](#writing-to-claude-from-indesign)
 - [Your documents: undo, and a copy to go back to](#your-documents-undo-and-a-copy-to-go-back-to)
 - [Helper scripts the AI keeps](#helper-scripts-the-ai-keeps)
 
@@ -47,6 +48,16 @@ What stands against these is your AI client's own permission prompt - have it as
 - **The screen is never photographed.** `capture` takes InDesign's own windows only, each drawing itself: nothing of another program's, and nothing of the desktop through or beside InDesign. A window that cannot draw itself, because InDesign is busy or hung, is not photographed at all.
 - **The real mouse and keyboard (`send_input`) are off** until a person turns them on: `KMCP` > `MCP Settings` > `Allow Keyboard and Mouse Input`. Neither a script nor the AI's own presses can turn that on, nor the two switches above, nor `Save Debug Info on This PC`.
 - **It reaches outside your PC in one place, and only once you turn it on:** `KMCP` > `Preferences` > `Tell Me About New Versions`. A script cannot turn it on. InDesign then asks GitHub (`api.github.com`) for this repository's list of releases, at once and then at most once a day as InDesign starts. The request carries the plug-in's name and version, and nothing about you or your documents (GitHub sees the address it comes from, as any website does). When a newer version is out, the menu's title ends in `New` and its first item opens that version's page in your browser. Nothing is downloaded or installed by itself. To hear of new versions without InDesign asking: on GitHub, `Watch` > `Custom` > `Releases`.
+
+## Writing to Claude from InDesign
+
+`KMCP Messages` is the bar at the foot of InDesign's window, or a small window while no document is open. It comes up with the MCP server; `KMCP` > `MCP Settings` > `KMCP Messages` puts it away and brings it back.
+
+- **What it reads.** To show what Claude says, InDesign reads the conversation that Claude Code keeps on your PC, in its own folder (`.claude`): of the Claude Codes connected to this InDesign only, and only while the bar is on. It writes nothing there, and sends nothing of it anywhere. What the bar and its `History` show, an AI that is connected can see too, as it can any of InDesign's windows.
+- **What it types, and where.** Enter in the line types your message into the terminal that Claude Code runs in and presses Enter there, as if you had done it at that window. Claude takes it as your own words. What stood half written there is put aside first, and comes back.
+- **It does not answer Claude Code's questions for you.** While Claude Code asks you something in its own window, such as whether it may run a command, nothing is sent, and the bar says so. InDesign looks before it types, and again before the Enter. A message that begins with `/`, one of Claude Code's own commands, is not sent either.
+- **The line is yours alone.** The AI's tools can read it, but are refused when they would write in it or press keys there. This too is a seat belt, not a cage: a script set on getting past what is refused above is not stopped here.
+- **Claude Code in its desktop app or in an editor:** you see what it says, and nothing is typed there.
 
 ## Your documents: undo, and a copy to go back to
 
