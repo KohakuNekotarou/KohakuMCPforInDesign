@@ -127,7 +127,7 @@ With everything in, you can still leave the MCP server off: it stays closed unti
 ## Put it in
 
 1. Quit InDesign. If an earlier version is in `Plug-Ins`, take its whole folder out first; do not unzip over it.
-2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.4` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
+2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.5` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
 3. Start InDesign.
 
 That is all. If you have only used the script functions and want the MCP server later, take the folder `KohakuExtendScripting` out and put `Win64_KohakuMCPforInDesign` in whole: the MCP server is built on it and does not work alone.
@@ -137,6 +137,7 @@ That is all. If you have only used the script functions and want the MCP server 
 
 - Since 0.4.0 the plug-ins stand in two folders inside `Win64_KohakuMCPforInDesign`, so new files do not replace the old ones. If InDesign says at its start that a `KOHAKUMCPFORINDESIGN.PLN` conflicts with another, an old one is still there: answer it, quit InDesign and take the old folder out.
 - The folder of 0.3.10 and before is `Win64_KohakuInDesignMCP`. The Scripts only edition ended at 0.2.2: the folder `KohakuExtendScripting` takes its place.
+- **If you connected Claude Code with 0.5.4 or before, connect it once more.** The line that connects it was made quicker in 0.5.5: with the old one Claude Code now and then says that the server needs authentication. Run `claude mcp remove KohakuMCPforInDesign -s user` in a terminal, then choose `KMCP` > `MCP Settings` > `MCP HTTP Server` twice (the first closes the door, the second opens it), press **Copy the Line**, and paste it into Claude Code.
 - If Claude Code knows the server under an earlier name (`KohakuInDesignMCP`, `KIDMCP`), connect it again: the new registration takes the old one's place.
 - **If you have 0.3.6 or earlier, please update.** While it was loaded, InDesign could read some IDML files and snippets wrong: values written "Unknown" were refused, and with some other plug-ins a condition with a wavy underline was not made and values written "Default" were refused. 0.3.7 corrected it ([the cause](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign#if-you-build-on-this-code-two-things-indesign-reads-by-name)).
 
@@ -146,7 +147,7 @@ That is all. If you have only used the script functions and want the MCP server 
 <summary>What is in the zip</summary>
 
 ```text
-KohakuMCPforInDesign-0.5.4.zip
+KohakuMCPforInDesign-0.5.5.zip
   Win64_KohakuMCPforInDesign
     KohakuExtendScripting                      the script functions and Python - works alone
       KohakuExtendScripting.pln, KohakuExtendScriptingUI.pln
