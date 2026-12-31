@@ -127,7 +127,7 @@ With everything in, you can still leave the MCP server off: it stays closed unti
 ## Put it in
 
 1. Quit InDesign. If an earlier version is in `Plug-Ins`, take its whole folder out first; do not unzip over it.
-2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.5` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
+2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.6` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
 3. Start InDesign.
 
 That is all. If you have only used the script functions and want the MCP server later, take the folder `KohakuExtendScripting` out and put `Win64_KohakuMCPforInDesign` in whole: the MCP server is built on it and does not work alone.
@@ -147,7 +147,7 @@ That is all. If you have only used the script functions and want the MCP server 
 <summary>What is in the zip</summary>
 
 ```text
-KohakuMCPforInDesign-0.5.5.zip
+KohakuMCPforInDesign-0.5.6.zip
   Win64_KohakuMCPforInDesign
     KohakuExtendScripting                      the script functions and Python - works alone
       KohakuExtendScripting.pln, KohakuExtendScriptingUI.pln
