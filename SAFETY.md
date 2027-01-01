@@ -68,7 +68,7 @@ What stands against these is your AI client's own permission prompt - have it as
 - **A copy on disk at each task start**, off until a person turns it on: `KMCP` > `MCP Settings` > `Save a Copy at Each Task Start`.
   - Each start then saves its document as it stands into a `KIDMCPTask` folder beside the document's file, as `<name>_KIDMCPLastTask.indd`, written over at its next start.
   - To keep more, choose a number from 1 to 10 under `Task Start Copies to Keep`. The copy before the newest is then `<name>_KIDMCPLastTask2.indd`, the one before that `3`, and so on; the oldest is removed, so there are never more files than the number.
-  - Within one request it is written once: a document the request closes and opens again keeps the copy from before the request. When a book's own work saves a closed chapter (a synchronize, a page numbering), the answer says so, and the chapter's file is copied before the save.
+  - Within one request it is written once: a document the request closes and opens again keeps the copy from before the request. When a book's own work saves a closed chapter (a synchronize, a page numbering), the answer says so, and the chapter's file is copied before the save. So is a file that a request saves another document over.
   - A document never saved has none. A folder that is synced (OneDrive, Dropbox ...) uploads each copy again. And it is not a backup of its own: keep one.
 
 ## Helper scripts the AI keeps

@@ -16,6 +16,7 @@ One zip, for Windows and InDesign 2026: [how to put it in](#put-it-in).
 
 - [**Script functions**](https://kohakunekotarou.github.io/KohakuMCPforInDesign/) - every function the plug-in adds, with samples to copy. The new ones are marked.
 - [**Python in InDesign**](https://kohakunekotarou.github.io/KohakuMCPforInDesign/python.html) - how to run it, with samples to copy.
+- [**Actions**](https://kohakunekotarou.github.io/KohakuMCPforInDesign/actions.html) - what each of the ready-made Actions in the `KMCP` menu does: what to select, what comes of it, with pictures.
 - [**Discussions**](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions) - questions, wishes and reports.
 
 <sub>Adobe and InDesign are either registered trademarks or trademarks of Adobe in the United States and/or other countries. This plug-in is not made, sponsored or endorsed by Adobe.</sub>
@@ -122,12 +123,12 @@ The download holds two plug-ins, and you choose what to put in.
 | `Win64_KohakuMCPforInDesign`, whole | Everything: the script functions, Python, the MCP server for Claude Code, the Blue Pencil and the `KMCP` menu |
 | only the folder `KohakuExtendScripting` inside it | **The script functions and Python.** No MCP server, no window, no door - only its name under `Help` > `About Plug-Ins` > `Kohaku Plug-Ins` |
 
-With everything in, you can still leave the MCP server off: it stays closed until you open it. And you get one thing more for your own scripts. When a script has held InDesign for 3 seconds, a small window comes up with a **Stop** button, so a script that never ends no longer costs you your unsaved work. (A key can be given to it: Edit > Keyboard Shortcuts, *Palette Menus*, `Kohaku MCP for Adobe InDesign: Stop the Running Script`.)
+With everything in, you can still leave the MCP server off: it stays closed until you open it. And you get one thing more for your own scripts. When a script has held InDesign for 3 seconds, a small window comes up with a **Stop** button, so a script that never ends no longer costs you your unsaved work. (A key can be given to it: Edit > Keyboard Shortcuts, *KMCP Menu*, `Stop the Running Script`.)
 
 ## Put it in
 
 1. Quit InDesign. If an earlier version is in `Plug-Ins`, take its whole folder out first; do not unzip over it.
-2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.6` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
+2. Unzip the [download](https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases). Inside `KohakuMCPforInDesign-0.5.7` is a folder `Win64_KohakuMCPforInDesign`: put that inner folder into InDesign's `Plug-Ins` folder.
 3. Start InDesign.
 
 That is all. If you have only used the script functions and want the MCP server later, take the folder `KohakuExtendScripting` out and put `Win64_KohakuMCPforInDesign` in whole: the MCP server is built on it and does not work alone.
@@ -147,7 +148,7 @@ That is all. If you have only used the script functions and want the MCP server 
 <summary>What is in the zip</summary>
 
 ```text
-KohakuMCPforInDesign-0.5.6.zip
+KohakuMCPforInDesign-0.5.7.zip
   Win64_KohakuMCPforInDesign
     KohakuExtendScripting                      the script functions and Python - works alone
       KohakuExtendScripting.pln, KohakuExtendScriptingUI.pln
@@ -201,7 +202,7 @@ You can help it stay. Tell us on [Discussions](https://github.com/KohakuNekotaro
 
 - **Kohaku Extend Scripting for Adobe InDesign** - the `kes` functions and Python - is open source, under the MIT License: https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign
 - The MCP server, the Blue Pencil and the menus are published as the download only.
-- So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 23 ScriptIDs it uses in 0.5.5; one is to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
+- So that no two plug-ins take the same IDs, Adobe keeps a registry. Both of this plug-in's prefixes are registered, and 21 of the 24 ScriptIDs it uses in 0.5.7; two are to be applied for, and one is InDesign's own. The list: [SCRIPT-IDS.md](SCRIPT-IDS.md). Kohaku Extend Scripting has [a list of its own](https://github.com/KohakuNekotarou/Kohaku-Extend-Scripting-for-Adobe-InDesign/blob/main/SCRIPT-IDS.md).
 
 Designed and made by **KohakuNekotarou** with Anthropic's AI, **Claude (Claude Code)**.
 

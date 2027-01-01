@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use the Actions - Kohaku MCP for Adobe InDesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a paper page, one wide column; tables per theme, a box of the week's
+     changes up top, the whole record at the foot. */
+  :root {
+    --paper: #F8F8F6; --surface: #FFFFFF; --surface-2: #F1F1EE;
+    --ink: #1A1D23; --ink-2: #4A4F58; --ink-3: #767C86; --rule: #DEDDD8; --rule-soft: #EAE9E5;
+    --kohaku: #B57A15; --kohaku-lit: #FBF3E0;
+    --ai: #2D5FA8; --ai-lit: #E8EFF9;
+    --midori: #2E7D5B; --midori-lit: #E4F1EA;
+    --shu: #B34733; --shu-lit: #FBEAE6;
+    --fresh: #8F5F0E; --fresh-ink: #FFFFFF;
+    --murasaki: #6B4FA0; --murasaki-lit: #F1ECF8;
+    --display: "Shippori Mincho B1", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    --body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --shadow: 0 1px 2px rgba(26,29,35,.05), 0 8px 24px -12px rgba(26,29,35,.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121519; --surface: #181C22; --surface-2: #1F242B;
+      --ink: #E8E6E1; --ink-2: #B0B4BB; --ink-3: #7C828C; --rule: #2C323A; --rule-soft: #242A31;
+      --kohaku: #E0A93F; --kohaku-lit: #2A2113; --ai: #7BA6E8; --ai-lit: #16202F;
+      --midori: #6BBF95; --midori-lit: #132218; --shu: #E08B76; --shu-lit: #2A1913;
+      --fresh: #E0A93F; --fresh-ink: #121519; --murasaki: #B9A2E6; --murasaki-lit: #221B2E;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #121519; --surface: #181C22; --surface-2: #1F242B;
+    --ink: #E8E6E1; --ink-2: #B0B4BB; --ink-3: #7C828C; --rule: #2C323A; --rule-soft: #242A31;
+    --kohaku: #E0A93F; --kohaku-lit: #2A2113; --ai: #7BA6E8; --ai-lit: #16202F;
+    --midori: #6BBF95; --midori-lit: #132218; --shu: #E08B76; --shu-lit: #2A1913;
+    --fresh: #E0A93F; --fresh-ink: #121519; --murasaki: #B9A2E6; --murasaki-lit: #221B2E;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.85;
+         -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding-block: 0 96px;
+          padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+  code, .mono { font-family: var(--mono); font-size: .875em; font-variant-numeric: tabular-nums; }
+  code { background: var(--surface-2); border: 1px solid var(--rule-soft); border-radius: 3px; padding: .1em .38em; color: var(--ink);
+         word-break: break-word; }
+  a { color: var(--ai); }
+  :focus-visible { outline: 2px solid var(--kohaku); outline-offset: 2px; border-radius: 2px; }
+
+  header.hero { padding: 76px 0 40px; border-bottom: 1px solid var(--rule); margin-bottom: 44px; }
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--kohaku);
+             margin: 0 0 18px; }
+  .eyebrow a { color: inherit; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 6vw, 58px); line-height: 1.24; letter-spacing: .01em;
+       margin: 0 0 22px; text-wrap: balance; }
+  .lede { font-size: 17px; color: var(--ink-2); max-width: 64ch; margin: 0 0 8px; }
+  .lede strong { color: var(--ink); font-weight: 700; }
+  .quote { margin: 30px 0 0; padding: 16px 22px; border-left: 3px solid var(--kohaku); background: var(--kohaku-lit); font-size: 15px;
+           color: var(--ink-2); max-width: 66ch; }
+  .quote b { color: var(--ink); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 0; }
+  .legend .item { display: flex; align-items: baseline; gap: 9px; background: var(--surface); border: 1px solid var(--rule);
+                  border-radius: 4px; padding: 9px 15px; font-size: 13.5px; color: var(--ink-2); }
+  .badge { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .04em; padding: 2px 8px;
+           border-radius: 3px; white-space: nowrap; line-height: 1.7; }
+  .k-r  { background: var(--ai-lit); color: var(--ai); border: 1px solid var(--ai); }
+  .k-rw { background: var(--kohaku-lit); color: var(--fresh); border: 1px solid var(--kohaku); font-weight: 700; }
+  .k-m  { background: var(--midori-lit); color: var(--midori); border: 1px solid var(--midori); }
+  .k-e  { background: var(--murasaki-lit); color: var(--murasaki); border: 1px solid var(--murasaki); }
+  .k-c  { background: var(--surface-2); color: var(--ink-2); border: 1px dashed var(--ink-3); }
+  .b-new { background: var(--fresh); color: var(--fresh-ink); border: 1px solid var(--fresh); font-weight: 700; }
+  .b-upd { background: var(--kohaku-lit); color: var(--fresh); border: 1px dashed var(--fresh); }
+
+  nav.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--rule);
+            border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; margin: 40px 0 0; }
+  nav.toc a { background: var(--surface); padding: 14px 17px; text-decoration: none; color: var(--ink); display: block;
+              transition: background .15s; }
+  nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface-2); }
+  nav.toc .rank { font-family: var(--display); font-weight: 700; font-size: 16.5px; color: var(--kohaku); display: block; line-height: 1.5; }
+  nav.toc .what { font-size: 12px; color: var(--ink-3); line-height: 1.6; display: block; font-variant-numeric: tabular-nums; }
+
+  details.recent { margin: 34px 0 0; background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--fresh);
+                   border-radius: 4px; padding: 18px 22px 20px; }
+  details.recent > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .recent-title { font-family: var(--display); font-weight: 700; font-size: 19px; color: var(--ink); }
+  .recent-span { font-family: var(--mono); font-size: 12.5px; color: var(--fresh); font-variant-numeric: tabular-nums; }
+  .recent-note { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+  .recent-days { display: flex; flex-direction: column; gap: 20px; margin-top: 16px; }
+  .recent-day { min-width: 0; }
+  .recent-day h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--rule);
+                   font-family: var(--mono); font-size: 14px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .recent-day h3 span { font-family: var(--body); font-size: 12px; color: var(--ink-3); font-weight: 400; }
+  .recent-day ul { list-style: none; margin: 0; padding: 0; display: grid;
+                   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2px 22px; }
+  .recent-day li a, .recent-day li span.gone { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; text-decoration: none;
+                   color: var(--ink-2); font-size: 13px; line-height: 1.55; padding: 2px 4px; border-radius: 3px; }
+  .recent-day li a:hover, .recent-day li a:focus-visible { background: var(--surface-2); color: var(--ink); }
+  .recent-day .rid { font-size: 12px; color: var(--fresh); }
+  .recent-day .rt { overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; }
+  .recent-day .rnote { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); list-style: none; }
+
+  section.rank { margin-top: 72px; scroll-margin-top: 24px; }
+  .rank-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 2px solid var(--ink);
+               margin-bottom: 26px; }
+  .rank-head h2 { font-family: var(--display); font-weight: 700; font-size: 28px; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+  .rank-head .sub { color: var(--ink-3); font-size: 14.5px; }
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+  th { text-align: left; font-size: 11.5px; font-weight: 500; font-family: var(--mono); letter-spacing: .11em; text-transform: uppercase;
+       color: var(--ink-3); padding: 13px 18px; border-bottom: 1px solid var(--rule); background: var(--surface-2); white-space: nowrap; }
+  td { padding: 15px 18px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; color: var(--ink-2); }
+  tr:last-child td { border-bottom: none; }
+  tr[id] { scroll-margin-top: 24px; }
+  tr:target > td { background: var(--kohaku-lit); }
+  tr.is-new > td.nm { box-shadow: inset 3px 0 0 var(--fresh); }
+  tr.is-upd > td.nm { box-shadow: inset 3px 0 0 var(--kohaku); }
+  /* The columns are one width in every table (2026-11-09): the name and the type are given theirs, the kind is its badge, and
+     "what it does" takes the rest - so a table's own words cannot move its columns. */
+  td.nm { width: 230px; min-width: 230px; }
+  td.nm .sig { font-family: var(--mono); font-size: 13px; color: var(--ink); font-weight: 500; overflow-wrap: anywhere; display: block; }
+  td.nm .own { display: block; font-size: 12px; color: var(--ink-3); margin-top: 4px; overflow-wrap: anywhere; }
+  td.nm .badge { margin-top: 7px; margin-right: 4px; }
+  td.kd { white-space: nowrap; }
+  /* anywhere: a run with no place to break - '"missing"・"hiddenLayer"・…', quoted words joined by a middle dot - widened the
+     column to 610px and pushed the type column under its width; it now breaks where it must. */
+  td.what { color: var(--ink); min-width: 300px; overflow-wrap: anywhere; }
+  td.what .note { display: block; margin-top: 8px; font-size: 13px; color: var(--fresh); }
+  /* The type column (2026-11-09): one width in every table, wide enough for the longest word, and a long type wraps at its
+     spaces. Before, max-width (which a table cell ignores) and overflow-wrap: anywhere (which lets the cell's narrowest width
+     fall to one letter) left "String" broken letter by letter, worst in the table with the longest type. */
+  td.ty { font-family: var(--mono); font-size: 12px; color: var(--ink-3); width: 190px; overflow-wrap: break-word; }
+  details.en { margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
+  details.en summary { cursor: pointer; }
+  details.en p { margin: 6px 0 0; line-height: 1.65; }
+
+  ul.plan { margin: 0; padding-left: 1.2em; max-width: 72ch; }
+  ul.plan li { margin-bottom: 10px; color: var(--ink-2); }
+  ul.plan b { color: var(--ink); }
+
+  footer { margin-top: 84px; padding-top: 26px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-3); }
+  footer h3 { font-family: var(--display); font-size: 16px; color: var(--ink); margin: 0 0 12px; }
+  footer ul { margin: 0; padding-left: 1.2em; }
+  footer li { margin-bottom: 7px; }
+  footer b { color: var(--ink-2); }
+  details.changelog { margin-top: 22px; }
+  details.changelog > summary { cursor: pointer; color: var(--ink-2); font-weight: 500; }
+  .log-day { margin: 14px 0 0; }
+  .log-day h4 { margin: 0 0 4px; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .log-day ul { margin: 0; padding-left: 1.2em; font-size: 12.5px; line-height: 1.7; }
+  .log-day li { margin-bottom: 4px; overflow-wrap: anywhere; }
+  .log-day .ev { font-weight: 700; color: var(--ink-2); margin-right: 6px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media (max-width: 620px) {
+    .wrap { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+    header.hero { padding-top: 48px; }
+  }
+
+  .wrap { max-width: 1520px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 48px; align-items: start; }
+  .hero-grid .lede { max-width: none; margin: 0; }
+  .hero-grid .quote { margin: 4px 0 0; max-width: none; }
+  @media (max-width: 1000px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  nav.toc { display: flex; flex-wrap: wrap; }
+  nav.toc a { flex: 1 1 calc(12.5% - 1px); min-width: 170px; }
+  .k-new { background: #1E5BFF; color: #fff; border: 1px solid #1E5BFF; font-weight: 700; }
+  .k-ja { background: #fff; color: #B3261E; border: 1px solid #B3261E; font-weight: 700; }
+  .whats-new { margin: 10px 0 0; font-size: 14px; line-height: 1.9; }
+  .whats-new a { white-space: nowrap; margin-right: 10px; }
+  .py-intro { max-width: 1000px; margin: 20px 0 6px; font-size: 15.5px; line-height: 1.8; color: var(--ink-2); }
+  .py-intro p { margin: 0 0 12px; }
+  .py-intro p.trust { padding: 10px 16px; border-left: 3px solid var(--shu); background: var(--surface-2); color: var(--ink); }
+  .py-intro pre.code { margin: 4px 0 14px; }
+  .py-samples details.sample { margin-top: 12px; }
+
+  .acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 18px; margin-top: 18px; }
+  .act { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 18px 20px 16px; scroll-margin-top: 16px; }
+  .act h3 { margin: 0 0 4px; font-size: 18px; line-height: 1.4; }
+  .act h3 a { color: inherit; text-decoration: none; }
+  .act h3 a:hover { text-decoration: underline; }
+  .act .does { margin: 0 0 12px; font-size: 15.5px; line-height: 1.65; }
+  .act dl { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 7px 12px; margin: 0; font-size: 14.5px; line-height: 1.6; }
+  .act dt { color: var(--shu); font-weight: 700; }
+  .act dd { margin: 0; color: var(--ink-2); }
+  .act img { display: block; max-width: 100%; height: auto; margin: 0 0 14px; border: 1px solid var(--rule); background: #fff; }
+  .demos { columns: 2 420px; column-gap: 40px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6; }
+  .demos li { break-inside: avoid; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+  .demos b.n { color: var(--ink); }
+  .sect-lede { max-width: 900px; margin: 8px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
+  @media (max-width: 520px) { .act dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .act dd { margin-bottom: 8px; } }
+</style>
+</head><body>
+<div class="wrap">
+<header class="hero">
+<p class="eyebrow">Kohaku MCP for Adobe InDesign / Windows, Adobe InDesign 2026 (21.x) / <a href="index.html">Script Reference</a> / <a href="python.html">Python</a> / <a href="https://github.com/KohakuNekotarou/KohakuMCPforInDesign/releases">Download</a></p>
+<h1>How to Use the Actions</h1>
+<div class="hero-grid">
+<p class="lede">The menu <strong>KMCP</strong> holds 52 ready-made Actions for your own documents, and 41 Demos to look at. Choose one from the menu and it runs. You need to know nothing about scripts.</p>
+<div class="quote">To run one often, <b>give it a key</b>: Edit &gt; Keyboard Shortcuts, Product Area <b>KMCP Menu</b>. To read or change the scripts themselves, choose <b>Save Scripts to the Scripts Panel</b> in the same menu, then right-click one in the panel and choose Edit Script.</div>
+</div>
+<nav class="toc">
+<a href="#look"><span class="rank">Look</span><span class="what">Marks on the screen - 9</span></a>
+<a href="#find"><span class="rank">Find out</span><span class="what">Answers and selections - 9</span></a>
+<a href="#make"><span class="rank">Make and change</span><span class="what">Pictures, text, tables and paths - 28</span></a>
+<a href="#python"><span class="rank">Python</span><span class="what">Charts, characters and sorting - 6</span></a>
+<a href="#demos"><span class="rank">Demos</span><span class="what">Something to look at - 41</span></a>
+</nav></header>
+<section class="rank" id="look"><div class="rank-head"><h2>Look</h2><span class="sub">Marks on the screen</span></div><p class="sect-lede">ExtendScript Samples &gt; Actions, the first group. They show you something about the document and change nothing in it.</p><div class="acts">
+<article class="act" id="check-accessibility"><h3><a href="#check-accessibility">Check Accessibility</a></h3><p class="does">Finds what a screen reader would miss in the PDF or EPUB of this document.</p><img src="actions/check-accessibility.webp" alt="What Check Accessibility makes" loading="lazy"><dl><dt>First</dt><dd>Nothing to select: the document in front is checked.</dd><dt>Then</dt><dd>Orange marks stand on pictures and links with no alternate text and on tables with no header row. A message says what the document as a whole lacks, such as a title, a language or a reading order.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+<article class="act" id="check-link-alt-text"><h3><a href="#check-link-alt-text">Check Link Alt Text</a></h3><p class="does">Finds hyperlinks with no alternate text, which is what a screen reader says for a link.</p><dl><dt>First</dt><dd>Nothing to select: the document in front is checked.</dd><dt>Then</dt><dd>Those links are marked, and you are asked whether each should be given its own words: its text, or "Link to" and its address.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document. The filling-in is one Edit &gt; Undo.</dd></dl></article>
+<article class="act" id="clear-sample-marks"><h3><a href="#clear-sample-marks">Clear Sample Marks</a></h3><p class="does">Takes away every mark the other items here put on the screen.</p><dl><dt>First</dt><dd>Nothing to select: every open document is cleared.</dd><dt>Then</dt><dd>The marks go. Your own blue pencil marks, and the AI's, stay.</dd><dt>To go back</dt><dd>Run the item that made the marks again.</dd></dl></article>
+<article class="act" id="mark-kinsoku-lines"><h3><a href="#mark-kinsoku-lines">Mark Kinsoku Lines</a></h3><p class="does">Shows what kinsoku, the Japanese line-breaking rules, did to each line.</p><dl><dt>First</dt><dd>Select a text frame for its story, or nothing for the whole document.</dd><dt>Then</dt><dd>Lines that took one more character in, lines that sent one on, and lines whose last mark hangs out are each washed in a colour of their own.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+<article class="act" id="mark-overridden-parent-items"><h3><a href="#mark-overridden-parent-items">Mark Overridden Parent Items</a></h3><p class="does">Shows which items on your pages were taken over from a parent page, and so no longer follow it in everything.</p><img src="actions/mark-overridden-parent-items.webp" alt="What Mark Overridden Parent Items makes" loading="lazy"><dl><dt>First</dt><dd>Nothing to select: the document in front is read.</dd><dt>Then</dt><dd>Each such item is framed and labelled with the parent page it came from.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+<article class="act" id="mark-style-overrides"><h3><a href="#mark-style-overrides">Mark Style Overrides</a></h3><p class="does">Shows text formatted by hand instead of by its styles, which is what the "+" beside a style's name means.</p><img src="actions/mark-style-overrides.webp" alt="What Mark Style Overrides makes" loading="lazy"><dl><dt>First</dt><dd>Select a text frame for its story, or nothing for the whole document.</dd><dt>Then</dt><dd>A red wavy line runs under each such stretch, with a label that says what was set by hand.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+<article class="act" id="press-check"><h3><a href="#press-check">Press Check</a></h3><p class="does">Looks for what would go wrong in print.</p><img src="actions/press-check.webp" alt="What Press Check makes" loading="lazy"><dl><dt>First</dt><dd>Nothing to select: the document in front is checked.</dd><dt>Then</dt><dd>Each kind of trouble has its colour: characters the font does not have (red), No Break text (lavender), badly spaced lines (orange, wavy), cross-references out of date (yellow), pictures under 300 ppi (blue box), placed PDFs with transparency or spot colours (green ring).</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+<article class="act" id="show-line-numbers"><h3><a href="#show-line-numbers">Show Line Numbers</a></h3><p class="does">Numbers the lines of a story, for talking about a text with someone else.</p><img src="actions/show-line-numbers.webp" alt="What Show Line Numbers makes" loading="lazy"><dl><dt>First</dt><dd>Select a text frame, or nothing for every story on the spread in front.</dd><dt>Then</dt><dd>Each line has its number beside it, counted through all the story's frames.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+<article class="act" id="show-no-break-text"><h3><a href="#show-no-break-text">Show No Break Text</a></h3><p class="does">Shows where No Break is set, which InDesign shows nowhere on the page.</p><img src="actions/show-no-break-text.webp" alt="What Show No Break Text makes" loading="lazy"><dl><dt>First</dt><dd>Nothing to select: the document in front is read, tables and footnotes too.</dd><dt>Then</dt><dd>No Break text is washed in lavender.</dd><dt>To go back</dt><dd>The marks are on the screen only: nothing is printed, exported or saved. <b>Clear Sample Marks</b> takes them away, and so does closing the document.</dd></dl></article>
+</div></section>
+<section class="rank" id="find"><div class="rank-head"><h2>Find out</h2><span class="sub">Answers and selections</span></div><p class="sect-lede">ExtendScript Samples &gt; Actions, the second group. They count, copy or select, and leave the document as it is.</p><div class="acts">
+<article class="act" id="copy-all-web-addresses"><h3><a href="#copy-all-web-addresses">Copy All Web Addresses</a></h3><p class="does">Collects the web addresses the document's hyperlinks go to.</p><dl><dt>First</dt><dd>Nothing to select.</dd><dt>Then</dt><dd>The addresses are on the clipboard, one on each line, ready to paste into a mail or a spreadsheet.</dd><dt>To go back</dt><dd>Nothing in the document is changed. The clipboard holds the addresses in place of what it held.</dd></dl></article>
+<article class="act" id="count-words"><h3><a href="#count-words">Count Words</a></h3><p class="does">Counts words as the Info panel does, for a whole document or a whole book.</p><dl><dt>First</dt><dd>Open a document, or a book.</dd><dt>Then</dt><dd>A message with words, characters, paragraphs and lines. Text that does not fit its frame is counted apart. For Japanese text, kana and kanji are counted too.</dd><dt>To go back</dt><dd>Nothing is changed.</dd></dl></article>
+<article class="act" id="export-selected-pages"><h3><a href="#export-selected-pages">Export Selected Pages</a></h3><p class="does">Exports only the pages you chose in the Pages panel.</p><dl><dt>First</dt><dd>Choose the pages in the Pages panel (Ctrl+click for pages here and there).</dd><dt>Then</dt><dd>You are asked for a file. Then InDesign's own Export Adobe PDF window opens with those pages filled in, and you go on as ever.</dd><dt>To go back</dt><dd>Nothing in the document is changed.</dd></dl></article>
+<article class="act" id="inks-under-the-pointer"><h3><a href="#inks-under-the-pointer">Inks Under the Pointer</a></h3><p class="does">Says how much cyan, magenta, yellow and black print at the point under the mouse, and the total.</p><dl><dt>First</dt><dd>Give it a key first: Edit &gt; Keyboard Shortcuts, Product Area <b>KMCP Menu</b>. From the menu, the mouse is on the menu and not on the page.</dd><dt>Then</dt><dd>Point at a place on the page and press the key. Overprints and transparency are counted in.</dd><dt>To go back</dt><dd>Nothing is changed.</dd></dl></article>
+<article class="act" id="inspect-plug-ins"><h3><a href="#inspect-plug-ins">Inspect Plug-Ins</a></h3><p class="does">Lists every plug-in this InDesign has.</p><dl><dt>First</dt><dd>Nothing to select. No document is needed.</dd><dt>Then</dt><dd>A window with what each plug-in does and whether InDesign loads it at its next start. Type in Find to narrow the list.</dd><dt>To go back</dt><dd>Nothing is changed. The foot of the window names the file that decides what is left out.</dd></dl></article>
+<article class="act" id="length-of-selected-paths"><h3><a href="#length-of-selected-paths">Length of Selected Paths</a></h3><p class="does">Adds up the length of lines and outlines: a cutting line, a stitching line.</p><dl><dt>First</dt><dd>Select lines, shapes, frames or groups of them.</dd><dt>Then</dt><dd>A message with the total length, in the unit of your ruler.</dd><dt>To go back</dt><dd>Nothing is changed.</dd></dl></article>
+<article class="act" id="look-up-the-selected-word"><h3><a href="#look-up-the-selected-word">Look Up the Selected Word</a></h3><p class="does">Asks InDesign's own dictionaries about a word.</p><dl><dt>First</dt><dd>Select one word, in a language InDesign has a dictionary for.</dd><dt>Then</dt><dd>A message says whether it is spelled right, with suggestions, words of the same meaning and words of the opposite meaning.</dd><dt>To go back</dt><dd>Nothing is changed.</dd></dl></article>
+<article class="act" id="select-edges-short-of-the-bleed"><h3><a href="#select-edges-short-of-the-bleed">Select Edges Short of the Bleed</a></h3><p class="does">Finds pictures and coloured boxes that end at the page edge and do not run into the bleed.</p><dl><dt>First</dt><dd>Nothing to select: the document in front is checked.</dd><dt>Then</dt><dd>The items of the first spread that has any are selected, ready to be pulled out.</dd><dt>To go back</dt><dd>Nothing is changed but the selection.</dd></dl></article>
+<article class="act" id="select-unused-swatches"><h3><a href="#select-unused-swatches">Select Unused Swatches</a></h3><p class="does">Finds the colours nothing in the document uses.</p><dl><dt>First</dt><dd>Nothing to select.</dd><dt>Then</dt><dd>They are selected in the Swatches panel. Look them over there, then delete them with the panel's own button.</dd><dt>To go back</dt><dd>Nothing is changed but the selection in the panel.</dd></dl></article>
+</div></section>
+<section class="rank" id="make"><div class="rank-head"><h2>Make and change</h2><span class="sub">Pictures, text, tables and paths</span></div><p class="sect-lede">ExtendScript Samples &gt; Actions, the third group. Whatever one does to the document in front is one step in Edit &gt; Undo, under the item's own name.</p><div class="acts">
+<article class="act" id="apply-layer-comp-to-selected-images"><h3><a href="#apply-layer-comp-to-selected-images">Apply Layer Comp to Selected Images</a></h3><p class="does">Shows the same layer comp in many placed Photoshop pictures at once.</p><dl><dt>First</dt><dd>Select the pictures. Groups and pictures anchored in text will do as well.</dd><dt>Then</dt><dd>You choose one of their layer comps from a list. A picture that has no comp of that name is left alone, and you are told.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="ascii-art-from-picture"><h3><a href="#ascii-art-from-picture">ASCII Art from Picture</a></h3><p class="does">Types a picture in characters.</p><img src="actions/ascii-art-from-picture.webp" alt="What ASCII Art from Picture makes" loading="lazy"><dl><dt>First</dt><dd>Select a picture, a shape or a group.</dd><dt>Then</dt><dd>You say which characters to use: letters, kana, kanji or your own. A text frame full of them stands in the picture's place, denser where it is dark. The picture is hidden, not deleted: Object &gt; Show All on Spread brings it back.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="bend-along-a-line"><h3><a href="#bend-along-a-line">Bend Along a Line</a></h3><p class="does">Bends an item along a line, as a brush stroke bends.</p><img src="actions/bend-along-a-line.webp" alt="What Bend Along a Line makes" loading="lazy"><dl><dt>First</dt><dd>Select the item and the line. The line is the one with no fill. Turn text into outlines first (Type &gt; Create Outlines).</dd><dt>Then</dt><dd>The item follows the line.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once. Later, select the bent item alone and run it again: it has its old shape back.</dd></dl></article>
+<article class="act" id="blend-two-shapes"><h3><a href="#blend-two-shapes">Blend Two Shapes</a></h3><p class="does">Makes the steps between two shapes.</p><img src="actions/blend-two-shapes.webp" alt="What Blend Two Shapes makes" loading="lazy"><dl><dt>First</dt><dd>Select two shapes. They may be as different as a circle and a star.</dd><dt>Then</dt><dd>New shapes stand between them, each a little nearer to the second in form, colour and stroke.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="check-references"><h3><a href="#check-references">Check References</a></h3><p class="does">Checks that cross-references, contents and index still agree with the text.</p><dl><dt>First</dt><dd>Open a document, or a book with its chapters.</dd><dt>Then</dt><dd>What no longer agrees is listed. It is put right when you say so.</dd><dt>To go back</dt><dd>In the document in front, Edit &gt; Undo. Save the chapters of a book first.</dd></dl></article>
+<article class="act" id="color-text-from-picture"><h3><a href="#color-text-from-picture">Color Text from Picture</a></h3><p class="does">Gives text the colours of a picture, so that the text shows the picture.</p><img src="actions/color-text-from-picture.webp" alt="What Color Text from Picture makes" loading="lazy"><dl><dt>First</dt><dd>Select the text frames and the picture that lies under or over them.</dd><dt>Then</dt><dd>Each character takes the colour the picture has at its place. You can delete the picture afterwards: the colours are the text's own.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="convert-selected-svgs-to-paths"><h3><a href="#convert-selected-svgs-to-paths">Convert Selected SVGs to Paths</a></h3><p class="does">Turns placed SVG pictures into InDesign's own shapes.</p><dl><dt>First</dt><dd>Select the SVGs or their frames.</dd><dt>Then</dt><dd>Shapes you can recolour and reshape stand in their place. Text, pictures and filters inside an SVG are not converted, and you are told what was left out.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="delete-unused-paragraph-styles"><h3><a href="#delete-unused-paragraph-styles">Delete Unused Paragraph Styles</a></h3><p class="does">Finds paragraph styles no text uses, in one document or a whole book.</p><dl><dt>First</dt><dd>Open a document, or a book.</dd><dt>Then</dt><dd>The styles are listed and you choose which go. A style something else still needs is kept, and the list says why.</dd><dt>To go back</dt><dd>In an open document, Edit &gt; Undo once. The closed chapters of a book are saved, and that cannot be undone: the window says so first.</dd></dl></article>
+<article class="act" id="duplicate-table-row-below"><h3><a href="#duplicate-table-row-below">Duplicate Table Row Below</a></h3><p class="does">Copies a table row, with its formatting and everything in it.</p><img src="actions/duplicate-table-row-below.webp" alt="What Duplicate Table Row Below makes" loading="lazy"><dl><dt>First</dt><dd>Put the text cursor in a cell of the row.</dd><dt>Then</dt><dd>The copy stands right below the row.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="engrave-picture"><h3><a href="#engrave-picture">Engrave Picture</a></h3><p class="does">Turns a picture into an engraving, like the portrait on a banknote.</p><img src="actions/engrave-picture.webp" alt="What Engrave Picture makes" loading="lazy"><dl><dt>First</dt><dd>Select a frame with a picture.</dd><dt>Then</dt><dd>Lines that follow its shapes, thicker where it is dark, stand in front of the picture as one item. The picture stays as it was.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="halftone-dots-from-picture"><h3><a href="#halftone-dots-from-picture">Halftone Dots from Picture</a></h3><p class="does">Turns a picture into dots, as a newspaper prints one.</p><img src="actions/halftone-dots-from-picture.webp" alt="What Halftone Dots from Picture makes" loading="lazy"><dl><dt>First</dt><dd>Select a picture, a shape or a group.</dd><dt>Then</dt><dd>Dots stand in its place, larger where it is dark. They are all one item, so you can scale and recolour them together. The picture is hidden, not deleted: Object &gt; Show All on Spread brings it back.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="json-to-table"><h3><a href="#json-to-table">JSON to Table</a></h3><p class="does">Makes a table of a JSON file.</p><dl><dt>First</dt><dd>Open a document and have the JSON file ready.</dd><dt>Then</dt><dd>You choose the file. The table stands in a new frame on the page in front, with a header row when the file has names.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="keep-selected-items-in-the-pocket"><h3><a href="#keep-selected-items-in-the-pocket">Keep Selected Items in the Pocket</a></h3><p class="does">Keeps a copy aside without using the clipboard.</p><dl><dt>First</dt><dd>Select items, or text.</dd><dt>Then</dt><dd>The copy waits in the pocket while you copy and paste other things, until InDesign quits.</dd><dt>To go back</dt><dd>Nothing in the document is changed. Bring the copy back with <b>Put Kept Items Here</b>.</dd></dl></article>
+<article class="act" id="lock-or-unlock-selected-stories"><h3><a href="#lock-or-unlock-selected-stories">Lock or Unlock Selected Stories</a></h3><p class="does">Stops anyone from typing in a text, or allows it again.</p><dl><dt>First</dt><dd>Select the text frames, or put the text cursor in the text.</dd><dt>Then</dt><dd>The text can no longer be typed in, cut or pasted into. Its formatting stays free. The lock is saved with the document.</dd><dt>To go back</dt><dd>Run it again on the same frames: InDesign's own menus cannot take the lock off.</dd></dl></article>
+<article class="act" id="offset-path"><h3><a href="#offset-path">Offset Path</a></h3><p class="does">Draws a second outline round a shape at an even distance.</p><img src="actions/offset-path.webp" alt="What Offset Path makes" loading="lazy"><dl><dt>First</dt><dd>Select one or more shapes, lines or frames.</dd><dt>Then</dt><dd>You type the distance; a minus sign goes inward. The new shape stands just behind the old one, in the same colours.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="outline-stroke"><h3><a href="#outline-stroke">Outline Stroke</a></h3><p class="does">Makes a stroke a shape of its own.</p><img src="actions/outline-stroke.webp" alt="What Outline Stroke makes" loading="lazy"><dl><dt>First</dt><dd>Select items with a solid stroke.</dd><dt>Then</dt><dd>Each stroke becomes a filled shape of the same form. A dashed or dotted stroke, or one with arrowheads, is left alone, and you are told.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="picture-as-a-table"><h3><a href="#picture-as-a-table">Picture as a Table</a></h3><p class="does">Turns a picture into a mosaic that is a real table.</p><img src="actions/picture-as-a-table.webp" alt="What Picture as a Table makes" loading="lazy"><dl><dt>First</dt><dd>Select a picture, a shape or a group.</dd><dt>Then</dt><dd>A table stands in its place, each cell filled with the picture's colour. You can type in the cells. The picture is hidden, not deleted: Object &gt; Show All on Spread brings it back.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="place-every-page-of-a-pdf"><h3><a href="#place-every-page-of-a-pdf">Place Every Page of a PDF</a></h3><p class="does">Places a PDF of many pages, one to a page.</p><dl><dt>First</dt><dd>Open the document that is to take them.</dd><dt>Then</dt><dd>You choose the PDF. Each of its pages stands on a page of its own, and pages are added when there are too few.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="put-kept-items-here"><h3><a href="#put-kept-items-here">Put Kept Items Here</a></h3><p class="does">Puts what the pocket holds onto the page in front.</p><dl><dt>First</dt><dd>Keep something first, with <b>Keep Selected Items in the Pocket</b>. For kept text, put the text cursor where it is to go.</dd><dt>Then</dt><dd>The items stand where they stood on their own page, and are selected. The pocket still holds them.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="rainbow-text"><h3><a href="#rainbow-text">Rainbow Text</a></h3><p class="does">Colours text through the rainbow.</p><img src="actions/rainbow-text.webp" alt="What Rainbow Text makes" loading="lazy"><dl><dt>First</dt><dd>Select text, or text frames.</dd><dt>Then</dt><dd>The first character is red, and the colours run on to the last.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="repeat-along-path"><h3><a href="#repeat-along-path">Repeat Along Path</a></h3><p class="does">Sets copies of an item along a line.</p><img src="actions/repeat-along-path.webp" alt="What Repeat Along Path makes" loading="lazy"><dl><dt>First</dt><dd>Select the item and the path. The larger of the two is taken as the path.</dd><dt>Then</dt><dd>Copies stand at even distances along the path, each turned the way the path runs.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="shade-text-by-picture"><h3><a href="#shade-text-by-picture">Shade Text by Picture</a></h3><p class="does">Shows a picture in the greys of a text.</p><img src="actions/shade-text-by-picture.webp" alt="What Shade Text by Picture makes" loading="lazy"><dl><dt>First</dt><dd>Select a text frame and a picture.</dd><dt>Then</dt><dd>Each character is as dark as the picture is at its place. Words, lines and sizes stay as they were.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="sort-table-rows"><h3><a href="#sort-table-rows">Sort Table Rows</a></h3><p class="does">Sorts a table by its first column.</p><img src="actions/sort-table-rows.webp" alt="What Sort Table Rows makes" loading="lazy"><dl><dt>First</dt><dd>Put the text cursor in the table.</dd><dt>Then</dt><dd>The rows are in order, numbers by their value. Run it again for the other way round. Header and footer rows stay.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="story-right-to-left"><h3><a href="#story-right-to-left">Story Right to Left</a></h3><p class="does">Sets text from the right of the line to the left, as Japanese was once written.</p><dl><dt>First</dt><dd>Select text frames, or put the text cursor in the text.</dd><dt>Then</dt><dd>Every line begins at the right. Run it again for left to right.</dd><dt>To go back</dt><dd>Edit &gt; Undo. Running it again turns the lines round but keeps another composer.</dd></dl></article>
+<article class="act" id="story-vertical"><h3><a href="#story-vertical">Story Vertical</a></h3><p class="does">Sets text down the page.</p><img src="actions/story-vertical.webp" alt="What Story Vertical makes" loading="lazy"><dl><dt>First</dt><dd>Select text frames, or put the text cursor in the text.</dd><dt>Then</dt><dd>The lines run from top to bottom, from the right of the frame to the left. Run it again for horizontal.</dd><dt>To go back</dt><dd>Edit &gt; Undo. Running it again turns the lines round but may keep another composer.</dd></dl></article>
+<article class="act" id="taper-lines"><h3><a href="#taper-lines">Taper Lines</a></h3><p class="does">Makes a line swell in the middle and end in points, like a brush stroke.</p><img src="actions/taper-lines.webp" alt="What Taper Lines makes" loading="lazy"><dl><dt>First</dt><dd>Select lines that have a stroke.</dd><dt>Then</dt><dd>Each line becomes a filled shape in the colour of its stroke, six times as wide in the middle as the line was.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="unlock-item-under-the-pointer"><h3><a href="#unlock-item-under-the-pointer">Unlock Item Under the Pointer</a></h3><p class="does">Unlocks a locked item without hunting for its padlock.</p><dl><dt>First</dt><dd>Give it a key first: Edit &gt; Keyboard Shortcuts, Product Area <b>KMCP Menu</b>.</dd><dt>Then</dt><dd>Point at the locked item and press the key: it is unlocked and selected. An item on a locked layer is not unlocked, and you are told.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="wave-lines-from-picture"><h3><a href="#wave-lines-from-picture">Wave Lines from Picture</a></h3><p class="does">Draws a picture in waving lines.</p><img src="actions/wave-lines-from-picture.webp" alt="What Wave Lines from Picture makes" loading="lazy"><dl><dt>First</dt><dd>Select a picture, a shape or a group.</dd><dt>Then</dt><dd>Lines run across its place, flat where it is light and high where it is dark. The picture is hidden, not deleted: Object &gt; Show All on Spread brings it back.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+</div></section>
+<section class="rank" id="python"><div class="rank-head"><h2>Python</h2><span class="sub">Charts, characters and sorting</span></div><p class="sect-lede">Python Samples &gt; Actions. You need no Python on your computer: the plug-in brings it.</p><div class="acts">
+<article class="act" id="bar-chart-from-the-selected-table"><h3><a href="#bar-chart-from-the-selected-table">Bar Chart from the Selected Table</a></h3><p class="does">Draws a bar chart of a table.</p><img src="actions/bar-chart-from-the-selected-table.webp" alt="What Bar Chart from the Selected Table makes" loading="lazy"><dl><dt>First</dt><dd>Put the text cursor in the table.</dd><dt>Then</dt><dd>The chart stands under the table's frame, as shapes and text you can change. The first row gives the names of the series, the first column the names along the axis.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="line-chart-from-the-selected-table"><h3><a href="#line-chart-from-the-selected-table">Line Chart from the Selected Table</a></h3><p class="does">Draws the same figures as lines.</p><img src="actions/line-chart-from-the-selected-table.webp" alt="What Line Chart from the Selected Table makes" loading="lazy"><dl><dt>First</dt><dd>Put the text cursor in the table.</dd><dt>Then</dt><dd>The chart stands under the table's frame. Each line has its trend beside it.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="pie-chart-from-the-selected-table"><h3><a href="#pie-chart-from-the-selected-table">Pie Chart from the Selected Table</a></h3><p class="does">Draws the first column of figures as a pie.</p><img src="actions/pie-chart-from-the-selected-table.webp" alt="What Pie Chart from the Selected Table makes" loading="lazy"><dl><dt>First</dt><dd>Put the text cursor in the table.</dd><dt>Then</dt><dd>The pie stands under the table's frame, with the share of each slice.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="name-the-selected-characters"><h3><a href="#name-the-selected-characters">Name the Selected Characters</a></h3><p class="does">Says exactly which characters these are: which dash, which space, which of two letters that look alike.</p><dl><dt>First</dt><dd>Select some text, or put the text cursor before a character.</dd><dt>Then</dt><dd>A message with the Unicode number, the name and the kind of each.</dd><dt>To go back</dt><dd>Nothing is changed.</dd></dl></article>
+<article class="act" id="sort-selected-paragraphs-in-dictionary-order"><h3><a href="#sort-selected-paragraphs-in-dictionary-order">Sort Selected Paragraphs in Dictionary Order</a></h3><p class="does">Sorts paragraphs as a dictionary of your language would.</p><dl><dt>First</dt><dd>Select two or more paragraphs, or a text frame.</dd><dt>Then</dt><dd>Accented letters stand where a reader looks for them, and Chapter 9 comes before Chapter 10. Each paragraph keeps its formatting.</dd><dt>To go back</dt><dd>Edit &gt; Undo, once.</dd></dl></article>
+<article class="act" id="list-functions-in-dlls"><h3><a href="#list-functions-in-dlls">List Functions in DLLs</a></h3><p class="does">Lists the functions a Windows DLL offers. For people who write scripts.</p><dl><dt>First</dt><dd>Nothing to select.</dd><dt>Then</dt><dd>You choose one or more DLLs. The names are saved as a text file, which opens. Nothing in the DLL is run.</dd><dt>To go back</dt><dd>Nothing in the document is changed.</dd></dl></article>
+</div></section>
+<section class="rank" id="demos"><div class="rank-head"><h2>Demos</h2><span class="sub">Something to look at</span></div><p class="sect-lede">ExtendScript Samples &gt; Demos and Python Samples &gt; Demos. Each makes a new document of its own and leaves yours alone. Close it without saving when you have seen it.</p>
+<ul class="demos"><li><b class="n">ASCII Art Demo</b><br>A picture typed in characters that follow it as it moves.</li><li><b class="n">Can Label Demo</b><br>A label of live text bends round a can.</li><li><b class="n">Clipboard Demo</b><br>A price list from a table goes to the clipboard, ready for a spreadsheet. It takes the place of what the clipboard held.</li><li><b class="n">Digital Rain Demo</b><br>Green characters rain down a dark page.</li><li><b class="n">Draw a Path Demo</b><br>A pen draws a Spirograph's curve, and text runs along a growing spiral.</li><li><b class="n">Figures into Words Demo</b><br>A page of changing figures settles into words.</li><li><b class="n">Font Metrics Demo</b><br>Big letters with a line at each measure of the font: baseline, x-height, cap height.</li><li><b class="n">Formula Shapes Demo</b><br>A rose, a heart, a gear and more, each made from a formula.</li><li><b class="n">Grass in the Wind Demo</b><br>A plant grown from a few rules sways in the wind.</li><li><b class="n">Helix Demo</b><br>A spring in space, turning.</li><li><b class="n">Inks Demo</b><br>Overlapping colours, with the ink each point prints written beside it.</li><li><b class="n">Koch Snowflake Demo</b><br>A pen draws a snowflake, which then changes its shape.</li><li><b class="n">Lens over Text Demo</b><br>A lens passes over a block of text.</li><li><b class="n">Letters by Formula Demo</b><br>A line of text waves, swells and turns through the colours.</li><li><b class="n">Lights along a Path Demo</b><br>Lights run along text on a spiral, as round a sign.</li><li><b class="n">Line Check Demo</b><br>Two columns with every line washed by how loosely or tightly it is set.</li><li><b class="n">Mass Game Demo</b><br>Hundreds of characters show one picture after another, as a crowd with cards does.</li><li><b class="n">Morph Shapes Demo</b><br>A circle becomes a star, a heart and a gear.</li><li><b class="n">Music Score Demo</b><br>A round written as a score with its words, and the same round laid in a circle.</li><li><b class="n">No Break Text Demo</b><br>A page with No Break text in it, marked by <b>Show No Break Text</b>.</li><li><b class="n">Page Looks Demo</b><br>Two pages that look alike are compared, and the places that differ are marked.</li><li><b class="n">Path Lengths Demo</b><br>Shapes with the length of their outlines written beside them.</li><li><b class="n">Picture in Text Demo</b><br>Mount Fuji at dawn, shown by the colours of ordinary text.</li><li><b class="n">Play or Stop Music</b><br>Music while you work: run it once to start and again to stop. Best with a key of its own.</li><li><b class="n">Press Check Demo</b><br>A page with one of each thing <b>Press Check</b> looks for, marked by it.</li><li><b class="n">Ripples in Text Demo</b><br>Drops fall on a block of text, and rings spread through it.</li><li><b class="n">Shapes Touch Demo</b><br>Which of these shapes really touch, and which only seem to?</li><li><b class="n">Sierpinski Text Demo</b><br>One line of text folds into a triangle and unfolds again.</li><li><b class="n">Snowflake Text Demo</b><br>The word Snowflake runs round a snowflake.</li><li><b class="n">Soft Letters Demo</b><br>Square letters turn soft and melt.</li><li><b class="n">Solid Letters Demo</b><br>A word becomes solid and turns in space.</li><li><b class="n">Story Direction Demo</b><br>The same words down the page, and from right to left.</li><li><b class="n">Story Lock Demo</b><br>Two texts, one locked: try to type in each.</li><li><b class="n">Turning Shapes Demo</b><br>Flat shapes and text turn in space.</li><li><b class="n">Unused Styles Demo</b><br>A page whose styles are used or not, to try <b>Delete Unused Paragraph Styles</b> on.</li><li><b class="n">What-If Demo</b><br>What would 14 pt text do to this page? It is tried, measured and taken back.</li><li><b class="n">Word Look-Up Demo</b><br>What InDesign's dictionaries say of three words.</li></ul>
+<ul class="demos"><li><b class="n">Calendar Demo</b><br>The year's calendar, twelve tables, in your own language.</li><li><b class="n">Charts Demo</b><br>Three charts from a few figures: bars, lines and a pie.</li><li><b class="n">DLL Demo (InDesign&#x27;s Own ICU)</b><br>Python asks a library inside InDesign to sort names and to write a number out in words.</li><li><b class="n">First Steps Demo</b><br>A page that teaches Python in InDesign: the lines on the left, what they made on the right.</li></ul>
+</section><footer><h3>About this page</h3><ul><li><b>When one stops</b>: a message says why, and what the Action needs. Most often something has to be selected first.</li><li><b>Questions and ideas</b>: <a href="https://github.com/KohakuNekotarou/KohakuMCPforInDesign/discussions">Discussions</a>.</li></ul></footer></div></body></html>
